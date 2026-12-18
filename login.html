@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>系统登录 · 竹云零信任安全服务平台</title>
+<!--
+  登录页 · 完全复刻研发 src/views/Login/index.vue（1.8.5.0）
+  结构与样式逐条对应：
+    .login-page / .login-header(15%) / .login-header-brand / .login-slogan(top:47%)
+    .login-main(60%) / .login-form(350px, 右对齐) / .login-title / .login-form-content
+    .login-footer(fixed bottom:20px)
+  文案：public/locales/zh-CN/login.json + common.json
+         header_title 竹云零信任安全服务平台 / slogan_line1-2 / system_login 系统登录
+         user_name 账号 / user_password 密码 / login_btn 登录
+         copyright_default / ipv6_support_before-after
+  交互：登录 → 校验 assets/js/demo-users.js 白名单（由 演示用户表 同步）
+       表格内用户且密码匹配：直接进入管控台（首次登录改密弹窗暂不展示）
+       表格外用户或密码错误：拒绝登录并提示「账号或密码错误」
+-->
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .login-page {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    color: #fff;
+    background-image: url(assets/img/login-background.png);
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+  }
+
+  /* ---------------- header ---------------- */
+  .login-header {
+    height: 15%;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding-right: 30px;
+  }
+  .login-header-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    max-width: calc(100% - 180px);
+    margin: 30px 0 0 30px;
+  }
+  .login-header-logo { flex-shrink: 0; height: 44px; max-width: 346px; object-fit: contain; object-position: left center; }
+  .login-header-title { font-size: 24px; line-height: 1.25; overflow-wrap: anywhere; }
+  .lang-switch {
+    display: inline-flex; align-items: center; margin-top: 30px;
+    font-size: 14px; color: rgba(255, 255, 255, .8); cursor: pointer; user-select: none;
+  }
+  .lang-switch svg { margin-left: 4px; }
+
+  /* ---------------- slogan ---------------- */
+  .login-slogan {
+    position: absolute;
+    top: 47%;
+    left: calc(50% - 190px);
+    transform: translate(calc(-50% - 170px), -50%);
+    font-size: 48px;
+    line-height: 1.4;
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .login-slogan .login-slogan-second { margin-top: 10px; padding-left: 3em; }
+  @media (max-width: 1680px) {
+    .login-slogan { left: calc(50% - 166px); transform: translate(calc(-50% - 149px), -50%); font-size: 42px; }
+  }
+  @media (max-width: 1440px) {
+    .login-slogan { left: calc(50% - 143px); transform: translate(calc(-50% - 128px), -50%); font-size: 38px; }
+  }
+  @media (max-width: 1366px) {
+    .login-slogan { left: calc(50% - 135px); transform: translate(calc(-50% - 121px), -50%); font-size: 34px; }
+  }
+  @media (max-width: 1200px) {
+    .login-slogan { left: calc(50% - 119px); transform: translate(calc(-50% - 106px), -50%); font-size: 30px; }
+  }
+
+  /* ---------------- main / form ---------------- */
+  .login-main { height: 60%; }
+  .login-form {
+    position: relative;
+    width: 350px;
+    margin: 5% 10% 0 auto;
+    padding: 40px 35px 30px;
+    background: rgba(255, 255, 255, .2);
+    border: 1px solid rgba(255, 255, 255, .16);
+    box-shadow: 0 18px 30px rgba(0, 0, 0, .21);
+    border-radius: 8px;
+  }
+  .login-title {
+    margin: 0 auto 30px;
+    color: #fff;
+    font-size: 22px;
+    font-weight: 600;
+    text-align: center;
+  }
+  .login-form-content .el-form-item { margin-bottom: 22px; }
+  .el-input { position: relative; display: block; width: 100%; }
+  .el-input__wrapper {
+    display: flex; align-items: center;
+    height: 40px;
+    padding: 1px 11px;
+    background: rgba(0, 0, 0, .18);
+    border: 1px solid rgba(255, 255, 255, .2);
+    border-radius: 4px;
+  }
+  .el-input__wrapper.is-focus { border-color: rgba(255, 255, 255, .55); }
+  .el-input__prefix { display: inline-flex; align-items: center; margin-right: 8px; color: rgba(255, 255, 255, .85); }
+  .el-input__prefix img { width: 16px; height: 16px; display: block; }
+  .el-input__inner {
+    flex: 1; min-width: 0; height: 100%;
+    border: none; outline: none; background: transparent;
+    font-size: 14px; color: #fff; caret-color: #fff;
+    font-family: inherit;
+  }
+  .el-input__inner::placeholder { color: rgba(255, 255, 255, .65); }
+  .el-input__suffix { display: inline-flex; align-items: center; color: rgba(255, 255, 255, .85); cursor: pointer; }
+  .login-button {
+    width: 100%; height: 40px;
+    border: none; border-radius: 4px; cursor: pointer;
+    background: #2286fd; color: #fff;
+    font-size: 14px; font-family: inherit;
+    transition: background .2s;
+  }
+  .login-button:hover { background: #4c9dff; }
+  .login-button:active { background: #1a6fd8; }
+
+  /* ---------------- footer ---------------- */
+  .login-footer {
+    position: fixed;
+    bottom: 20px;
+    width: 100%;
+    color: rgba(255, 255, 255, .8);
+    text-align: center;
+  }
+  .copyright, .ipv6-tip { margin: 10px 0 0; font-size: 12px; }
+  .ipv6-tip span { margin: 0 4px; padding: 0 4px; border-radius: 4px; background: #62856d; }
+
+  /* ---------------- 重置密码弹窗（Login/Reset.vue + sag-dialog） ---------------- */
+  .el-overlay {
+    position: fixed; inset: 0; z-index: 2000;
+    background: rgba(0, 0, 0, .5);
+    display: flex; align-items: flex-start; justify-content: center;
+  }
+  .el-dialog {
+    position: relative;
+    width: 500px;
+    margin-top: 15vh;
+    background: #fff;
+    border-radius: 6px;
+    box-shadow: 0 12px 32px 4px rgba(0, 0, 0, .06), 0 8px 20px rgba(0, 0, 0, .08);
+    color: #303133;
+  }
+  .el-dialog__header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 20px 10px;
+    font-size: 16px; font-weight: 500;
+  }
+  .el-dialog__header .close { color: #909399; cursor: pointer; font-size: 18px; line-height: 1; }
+  .el-dialog__header .close:hover { color: #2286fd; }
+  .el-dialog__body { padding: 10px 20px 0; }
+  .el-dialog__footer { padding: 20px; display: flex; justify-content: flex-end; gap: 12px; }
+  .el-button {
+    height: 32px; padding: 0 15px; border-radius: 4px; cursor: pointer;
+    font-size: 14px; font-family: inherit;
+    border: 1px solid #dcdfe6; background: #fff; color: #606266;
+  }
+  .el-button:hover { color: #2286fd; border-color: #c6e2ff; background: #ecf5ff; }
+  .el-button--primary { background: #2286fd; border-color: #2286fd; color: #fff; }
+  .el-button--primary:hover { background: #4c9dff; border-color: #4c9dff; color: #fff; }
+  .dlg-form .el-form-item { display: flex; align-items: flex-start; margin-bottom: 20px; }
+  .dlg-form .el-form-item__label {
+    flex: none; width: 96px; text-align: right; padding-right: 12px;
+    font-size: 14px; line-height: 32px; color: #606266;
+  }
+  .dlg-form .el-form-item__content { flex: 1; min-width: 0; }
+  .dlg-form .el-form-item.is-required .el-form-item__label::before { content: '*'; color: #f56c6c; margin-right: 4px; }
+  .dlg-form .el-input__wrapper {
+    height: 32px; background: #fff; border: 1px solid #dcdfe6; border-radius: 4px; padding: 0 11px;
+  }
+  .dlg-form .el-input__inner { color: #303133; caret-color: #303133; }
+  .dlg-form .el-input__inner::placeholder { color: #a8abb2; }
+  .dlg-form .el-input__suffix { color: #a8abb2; }
+  .dlg-tip { color: #f56c6c; font-size: 12px; line-height: 20px; padding-top: 2px; }
+</style>
+</head>
+<body>
+<div class="login-page">
+  <header class="login-header">
+    <div class="login-header-brand">
+      <img class="login-header-logo" src="assets/img/login-symbol.svg" alt="">
+      <span class="login-header-title">竹云零信任安全服务平台</span>
+    </div>
+    <div class="lang-switch" id="langSwitch">
+      <span id="langLabel">中文</span>
+      <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.4">
+        <path d="M2.5 4.5L6 8l3.5-3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </header>
+
+  <div class="login-slogan">
+    <div>可信互联 持续验证</div>
+    <div class="login-slogan-second">您的安全访问专家</div>
+  </div>
+
+  <main class="login-main">
+    <div class="login-form">
+      <h3 class="login-title">系统登录</h3>
+      <div class="login-form-content">
+        <div class="el-form-item">
+          <div class="el-input">
+            <span class="el-input__wrapper">
+              <span class="el-input__prefix"><img src="assets/img/user-login.svg" alt=""></span>
+              <input class="el-input__inner" id="loginName" placeholder="账号" autocomplete="off">
+            </span>
+          </div>
+        </div>
+        <div class="el-form-item">
+          <div class="el-input">
+            <span class="el-input__wrapper">
+              <span class="el-input__prefix"><img src="assets/img/pwd-login.svg" alt=""></span>
+              <input class="el-input__inner" id="loginPwd" type="password" placeholder="密码" autocomplete="off">
+              <span class="el-input__suffix" id="pwdEye" title="显示密码">
+                <svg viewBox="0 0 1024 1024" width="16" height="16" fill="rgba(255,255,255,.7)">
+                  <path d="M512 256C282 256 84 448 24 512c60 64 258 256 488 256s428-192 488-256c-60-64-258-256-488-256zm0 416a160 160 0 110-320 160 160 0 010 320zm0-256a96 96 0 100 192 96 96 0 000-192z"/>
+                </svg>
+              </span>
+            </span>
+          </div>
+        </div>
+      </div>
+      <button class="login-button" id="loginBtn">登录</button>
+    </div>
+  </main>
+
+  <footer class="login-footer">
+    <p class="copyright">Copyright © 2022-2026 深圳竹云科技股份有限公司 版权所有</p>
+    <p class="ipv6-tip">支持 <span>IPv6</span> 网络</p>
+  </footer>
+</div>
+
+<script src="assets/js/demo-users.js"></script>
+<script>
+/* 登录页交互（对应 Login/index.vue handleSubmitLogin）：
+   1) 账号为空/密码为空 → 表单必填提示（研发 rules 为 required + message）
+   2) admin（研发 is_admin_first === 1）→ 弹「重置密码」Login/Reset.vue
+   3) 登录 / 改密通过 → 管理员角色选择页 role-select.html（Login/RoleSelect.vue）
+   4) 角色选择页点「登录」→ 进管控台 index.html */
+(function () {
+  var btn = document.getElementById('loginBtn');
+  var nameEl = document.getElementById('loginName');
+  var pwdEl = document.getElementById('loginPwd');
+  var eye = document.getElementById('pwdEye');
+  var overlay = null;
+
+  eye.onclick = function () {
+    var show = pwdEl.type === 'password';
+    pwdEl.type = show ? 'text' : 'password';
+    eye.title = show ? '隐藏密码' : '显示密码';
+  };
+
+  function clearTip() {
+    document.querySelectorAll('.dlg-tip.login-tip').forEach(function (n) { n.remove(); });
+  }
+  function tip(el, text) {
+    var box = el.closest('.el-form-item');
+    var t = box.querySelector('.login-tip');
+    if (!t) { t = document.createElement('div'); t.className = 'dlg-tip login-tip'; box.appendChild(t); }
+    t.textContent = text;
+  }
+
+  function openReset(user) {
+    overlay = document.createElement('div');
+    overlay.className = 'el-overlay';
+    overlay.innerHTML =
+      '<div class="el-dialog">'
+      + '<div class="el-dialog__header">重置密码<span class="close">×</span></div>'
+      + '<div class="el-dialog__body"><div class="dlg-form">'
+      + '  <div class="el-form-item is-required"><label class="el-form-item__label">旧密码</label>'
+      + '    <div class="el-form-item__content"><span class="el-input__wrapper"><input class="el-input__inner" type="password" id="rsOld" placeholder="请输入旧密码"></span></div></div>'
+      + '  <div class="el-form-item is-required"><label class="el-form-item__label">新密码</label>'
+      + '    <div class="el-form-item__content"><span class="el-input__wrapper"><input class="el-input__inner" type="password" id="rsNew" placeholder="请输入新密码"></span></div></div>'
+      + '  <div class="el-form-item is-required"><label class="el-form-item__label">确认新密码</label>'
+      + '    <div class="el-form-item__content"><span class="el-input__wrapper"><input class="el-input__inner" type="password" id="rsCfm" placeholder="请再次输入新密码"></span></div></div>'
+      + '</div></div>'
+      + '<div class="el-dialog__footer">'
+      + '  <button class="el-button" data-rs="cancel">取消</button>'
+      + '  <button class="el-button el-button--primary" data-rs="save">保存</button>'
+      + '</div></div>';
+    document.body.appendChild(overlay);
+    /* 研发 rules trigger:blur，输入后该字段提示即时消失，不留陈旧错误 */
+    ['rsOld', 'rsNew', 'rsCfm'].forEach(function (id) {
+      var el = document.getElementById(id);
+      el.addEventListener('input', function () {
+        var box = el.closest('.el-form-item');
+        var t = box && box.querySelector('.dlg-tip');
+        if (t) t.remove();
+      });
+    });
+    overlay.addEventListener('click', function (e) {
+      if (e.target === overlay || e.target.closest('.close') || e.target.closest('[data-rs="cancel"]')) {
+        overlay.remove(); overlay = null; return;
+      }
+      if (!e.target.closest('[data-rs="save"]')) return;
+      var o = document.getElementById('rsOld'), n = document.getElementById('rsNew'), c = document.getElementById('rsCfm');
+      if (!o.value) return tip(o, '请输入旧密码');
+      if (user && o.value !== user.password) return tip(o, '旧密码错误');
+      if (!n.value) return tip(n, '请输入新密码');
+      if (n.value.length < 6 || n.value.length > 20) return tip(n, '长度在 6 到 20 个字符');
+      if (c.value !== n.value) return tip(c, '两次输入的密码不一致');
+      if (user) { user.password = n.value; user.mustChange = false; }
+      overlay.remove(); overlay = null;
+      enterApp(user);
+    });
+  }
+
+  var users = window.DEMO_USERS || [];
+  function findUser(name) {
+    var n = String(name || '').trim().toLowerCase();
+    if (!n) return null;
+    for (var i = 0; i < users.length; i++) {
+      if (String(users[i].username || '').trim().toLowerCase() === n) return users[i];
+    }
+    return null;
+  }
+
+  function enterApp(user) {
+    try {
+      sessionStorage.setItem('sag-demo-user', JSON.stringify({
+        username: user.username,
+        name: user.name || user.username,
+        role: user.role || ''
+      }));
+    } catch (e) {}
+    location.href = 'role-select.html';
+  }
+
+  btn.onclick = function () {
+    clearTip();
+    if (!nameEl.value.trim()) return tip(nameEl, '请输入账号');
+    if (!pwdEl.value) return tip(pwdEl, '请输入密码');
+    var user = findUser(nameEl.value);
+    if (!user || String(user.password) !== pwdEl.value) return tip(pwdEl, '账号或密码错误');
+    /* 首次登录强制改密弹窗暂不展示，密码校验通过后直接进入管控台 */
+    enterApp(user);
+  };
+  [nameEl, pwdEl].forEach(function (el) {
+    el.addEventListener('input', function () {
+      var box = el.closest('.el-form-item');
+      var t = box && box.querySelector('.login-tip');
+      if (t) t.remove();
+    });
+  });
+  pwdEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') btn.click(); });
+  nameEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') btn.click(); });
+
+  /* 语言切换：研发 LangSwitch 是 el-dropdown，中文 / English 两项 */
+  var lang = document.getElementById('langSwitch');
+  lang.onclick = function () {
+    var old = document.querySelector('.lang-pop');
+    if (old) { old.remove(); return; }
+    var pop = document.createElement('div');
+    pop.className = 'lang-pop';
+    pop.style.cssText = 'position:fixed;z-index:3000;background:#fff;border:1px solid #e4e7ed;border-radius:4px;'
+      + 'box-shadow:0 2px 12px rgba(0,0,0,.1);padding:6px 0;min-width:100px;font-size:14px;color:#606266;';
+    pop.innerHTML = '<div style="padding:0 16px;line-height:30px;cursor:pointer">中文</div>'
+      + '<div style="padding:0 16px;line-height:30px;cursor:pointer;color:#c0c4cc">English</div>';
+    document.body.appendChild(pop);
+    var r = lang.getBoundingClientRect();
+    pop.style.left = (r.right - pop.offsetWidth) + 'px';
+    pop.style.top = (r.bottom + 6) + 'px';
+    pop.onclick = function (e) {
+      var it = e.target;
+      if (!it.textContent) return;
+      document.getElementById('langLabel').textContent = it.textContent.trim();
+      pop.remove();
+    };
+  };
+})();
+</script>
+</body>
+</html>
