@@ -10,12 +10,12 @@
 var TERM_ONLINE_USERS = [
   { id: 'tu-1', uid: 'demo55', uidName: '演示用户55', trust: '可信', agent: 'ZT-8F3A21C4', loc: '广东省深圳市 · 科技园', ip: '10.20.21.118', ct: '2026-12-12 08:42:11', dur: '8 小时 21 分', app: 6 },
   { id: 'tu-2', uid: 'demo57', uidName: '演示用户57', trust: '可信', agent: 'ZT-8F3A22D9', loc: '广东省深圳市 · 科技园', ip: '10.20.21.121', ct: '2026-12-12 09:05:47', dur: '7 小时 58 分', app: 4 },
-  { id: 'tu-3', uid: 'demo01', uidName: '演示用户01', trust: '未知', agent: 'ZT-8F3A230B', loc: '北京市海淀区 · 中关村', ip: '10.20.9.72', ct: '2026-12-12 09:31:20', dur: '7 小时 32 分', app: 2 },
+  { id: 'tu-3', uid: 'demo01', uidName: '演示用户01', trust: '未知', agent: 'ZT-8F3A230B', loc: '北京市海淀区 · 科技园', ip: '10.20.9.72', ct: '2026-12-12 09:31:20', dur: '7 小时 32 分', app: 2 },
   { id: 'tu-4', uid: 'demo58', uidName: '演示用户58', trust: '可信', agent: 'ZT-8F3A244E', loc: '上海市浦东新区 · 张江', ip: '10.21.3.44', ct: '2026-12-12 10:12:05', dur: '6 小时 51 分', app: 5 },
   { id: 'tu-5', uid: 'demo02', uidName: '演示用户02', trust: '可信', agent: 'ZT-8F3A2517', loc: '广东省深圳市 · 科技园', ip: '10.20.22.44', ct: '2026-12-12 10:48:33', dur: '6 小时 15 分', app: 3 },
   { id: 'tu-6', uid: 'demo36', uidName: '演示用户36', trust: '未知', agent: 'ZT-8F3A268A', loc: '中国香港 · 九龙', ip: '203.0.113.66', ct: '2026-12-12 11:02:58', dur: '6 小时 01 分', app: 1 },
   { id: 'tu-7', uid: 'demo30', uidName: '演示用户30', trust: '可信', agent: 'ZT-8F3A27C1', loc: '广东省深圳市 · 科技园', ip: '10.20.22.67', ct: '2026-12-12 11:40:19', dur: '5 小时 23 分', app: 4 },
-  { id: 'tu-8', uid: 'demo59', uidName: '演示用户59', trust: '可信', agent: 'ZT-8F3A28F5', loc: '北京市海淀区 · 中关村', ip: '10.20.9.88', ct: '2026-12-12 13:15:42', dur: '3 小时 48 分', app: 2 },
+  { id: 'tu-8', uid: 'demo59', uidName: '演示用户59', trust: '可信', agent: 'ZT-8F3A28F5', loc: '北京市海淀区 · 科技园', ip: '10.20.9.88', ct: '2026-12-12 13:15:42', dur: '3 小时 48 分', app: 2 },
   { id: 'tu-9', uid: 'demo60', uidName: '演示用户60', trust: '未知', agent: 'ZT-8F3A2937', loc: '广东省广州市 · 天河', ip: '10.22.7.19', ct: '2026-12-12 14:02:07', dur: '3 小时 01 分', app: 3 },
   { id: 'tu-10', uid: 'demo61', uidName: '演示用户61', trust: '可信', agent: 'ZT-8F3A2A4B', loc: '广东省深圳市 · 科技园', ip: '10.20.23.9', ct: '2026-12-12 14:36:55', dur: '2 小时 27 分', app: 5 }
 ];
@@ -24,12 +24,12 @@ var TERM_ONLINE_USERS = [
 var TERM_ONLINE_DEVICES = [
   { id: 'td-1', agent: 'ZT-8F3A21C4', fp: 'D8:9E:F3:21:C4:0A', host: 'L-DEMO55', os: 'Windows 11 23H2', user: '演示用户55', uid: 'demo55', grp: '总部办公组', loc: '广东省深圳市 · 科技园', ctrl: '控制器-深圳-01', ip: '10.20.21.118', sip: '10.20.21.118', eip: '203.0.113.21', vip: '169.254.11.8', ct: '2026-12-12 08:42:11', dur: '8 小时 21 分', spa: 126 },
   { id: 'td-2', agent: 'ZT-8F3A22D9', fp: 'D8:9E:F3:22:D9:11', host: 'M-DEMO57', os: 'macOS 15.2', user: '演示用户57', uid: 'demo57', grp: '研发组', loc: '广东省深圳市 · 科技园', ctrl: '控制器-深圳-01', ip: '10.20.21.121', sip: '10.20.21.121', eip: '203.0.113.22', vip: '169.254.11.9', ct: '2026-12-12 09:05:47', dur: '7 小时 58 分', spa: 88 },
-  { id: 'td-3', agent: 'ZT-8F3A230B', fp: 'D8:9E:F3:23:0B:22', host: 'PC-DEMO01', os: 'Windows 10 22H2', user: '演示用户01', uid: 'demo01', grp: '北京分公司', loc: '北京市海淀区 · 中关村', ctrl: '控制器-北京-01', ip: '10.20.9.72', sip: '10.20.9.72', eip: '198.51.100.31', vip: '169.254.12.3', ct: '2026-12-12 09:31:20', dur: '7 小时 32 分', spa: 42 },
+  { id: 'td-3', agent: 'ZT-8F3A230B', fp: 'D8:9E:F3:23:0B:22', host: 'PC-DEMO01', os: 'Windows 10 22H2', user: '演示用户01', uid: 'demo01', grp: '北京分公司', loc: '北京市海淀区 · 科技园', ctrl: '控制器-北京-01', ip: '10.20.9.72', sip: '10.20.9.72', eip: '198.51.100.31', vip: '169.254.12.3', ct: '2026-12-12 09:31:20', dur: '7 小时 32 分', spa: 42 },
   { id: 'td-4', agent: 'ZT-8F3A244E', fp: 'D8:9E:F3:24:4E:33', host: 'U-DEMO58', os: 'Ubuntu 24.04', user: '演示用户58', uid: 'demo58', grp: '研发组', loc: '上海市浦东新区 · 张江', ctrl: '控制器-上海-01', ip: '10.21.3.44', sip: '10.21.3.44', eip: '192.0.2.44', vip: '169.254.13.7', ct: '2026-12-12 10:12:05', dur: '6 小时 51 分', spa: 64 },
   { id: 'td-5', agent: 'ZT-8F3A2517', fp: 'D8:9E:F3:25:17:44', host: 'L-DEMO02', os: 'Windows 11 24H2', user: '演示用户02', uid: 'demo02', grp: '总部办公组', loc: '广东省深圳市 · 科技园', ctrl: '控制器-深圳-02', ip: '10.20.22.44', sip: '10.20.22.44', eip: '203.0.113.25', vip: '169.254.11.15', ct: '2026-12-12 10:48:33', dur: '6 小时 15 分', spa: 71 },
   { id: 'td-6', agent: 'ZT-8F3A268A', fp: 'D8:9E:F3:26:8A:55', host: 'MAC-DEMO36', os: 'macOS 14.7', user: '演示用户36', uid: 'demo36', grp: '移动办公组', loc: '中国香港 · 九龙', ctrl: '控制器-深圳-02', ip: '203.0.113.66', sip: '203.0.113.66', eip: '203.0.113.66', vip: '169.254.11.21', ct: '2026-12-12 11:02:58', dur: '6 小时 01 分', spa: 18 },
   { id: 'td-7', agent: 'ZT-8F3A27C1', fp: 'D8:9E:F3:27:C1:66', host: 'L-DEMO30', os: 'Kylin V10 SP3', user: '演示用户30', uid: 'demo30', grp: '信创终端组', loc: '广东省深圳市 · 科技园', ctrl: '控制器-深圳-01', ip: '10.20.22.67', sip: '10.20.22.67', eip: '203.0.113.27', vip: '169.254.11.33', ct: '2026-12-12 11:40:19', dur: '5 小时 23 分', spa: 55 },
-  { id: 'td-8', agent: 'ZT-8F3A28F5', fp: 'D8:9E:F3:28:F5:77', host: 'PC-DEMO59', os: 'Windows 11 23H2', user: '演示用户59', uid: 'demo59', grp: '北京分公司', loc: '北京市海淀区 · 中关村', ctrl: '控制器-北京-01', ip: '10.20.9.88', sip: '10.20.9.88', eip: '198.51.100.35', vip: '169.254.12.8', ct: '2026-12-12 13:15:42', dur: '3 小时 48 分', spa: 33 },
+  { id: 'td-8', agent: 'ZT-8F3A28F5', fp: 'D8:9E:F3:28:F5:77', host: 'PC-DEMO59', os: 'Windows 11 23H2', user: '演示用户59', uid: 'demo59', grp: '北京分公司', loc: '北京市海淀区 · 科技园', ctrl: '控制器-北京-01', ip: '10.20.9.88', sip: '10.20.9.88', eip: '198.51.100.35', vip: '169.254.12.8', ct: '2026-12-12 13:15:42', dur: '3 小时 48 分', spa: 33 },
   { id: 'td-9', agent: 'ZT-8F3A2937', fp: 'D8:9E:F3:29:37:88', host: 'L-DEMO60', os: 'Windows 11 23H2', user: '演示用户60', uid: 'demo60', grp: '总部办公组', loc: '广东省广州市 · 天河', ctrl: '控制器-深圳-02', ip: '10.22.7.19', sip: '10.22.7.19', eip: '203.0.113.41', vip: '169.254.11.44', ct: '2026-12-12 14:02:07', dur: '3 小时 01 分', spa: 27 },
   { id: 'td-10', agent: 'ZT-8F3A2A4B', fp: 'D8:9E:F3:2A:4B:99', host: 'L-DEMO61', os: 'Windows 10 22H2', user: '演示用户61', uid: 'demo61', grp: '总部办公组', loc: '广东省深圳市 · 科技园', ctrl: '控制器-深圳-01', ip: '10.20.23.9', sip: '10.20.23.9', eip: '203.0.113.28', vip: '169.254.11.51', ct: '2026-12-12 14:36:55', dur: '2 小时 27 分', spa: 19 }
 ];
@@ -339,7 +339,7 @@ var NET_CERTS = [
 /* 可信根证书卡片：name / cert_type / cert_name（证书文件）/ inc_name（CA机构） */
 var NET_ROOT_CERTS = [
   { id: 'nr-1', name: '竹云企业 CA 根证书', cert_type: 0, cert_name: 'example-root-ca.crt', crt_id: 'f-501', inc_name: 'BambooCloud CA' },
-  { id: 'nr-2', name: '中关村发展客户端 CA', cert_type: 0, cert_name: 'zgc-client-ca.crt', crt_id: 'f-502', inc_name: '中关村发展集团 CA' },
+  { id: 'nr-2', name: '示例客户端 CA', cert_type: 0, cert_name: 'zgc-client-ca.crt', crt_id: 'f-502', inc_name: '示例集团 CA' },
   { id: 'nr-3', name: '国密测试根证书', cert_type: 1, cert_name: 'gm-test-root.cer', crt_id: 'f-503', inc_name: '自签（SM2）' }
 ];
 
@@ -368,7 +368,7 @@ var NET_SDPS = [
     access_ip: []
   },
   {
-    id: 'ns-3', name: '灾备应用 SDP', describe: '北京灾备中心应用，密钥与报表类业务', detail_addr: '北京市海淀区中关村',
+    id: 'ns-3', name: '灾备应用 SDP', describe: '北京灾备中心应用，密钥与报表类业务', detail_addr: '北京市海淀区科技园',
     geo_position_id: '北京市', city: '北京市', longitude: '116.316', latitude: '39.983',
     is_limit: 1, is_limit_speed: 1, limit_speed_strategy: 'rl-1', channel_port: 15813,
     user_num: 28, publish_num: 2, app_access_num: 8,
@@ -623,7 +623,7 @@ var NET_VIRTUAL_SUBNETS = [
    group_id === -1 为内置分组：卡片不出编辑/删除。 */
 var NET_NETGROUPS = [
   { id: 11, name: '总部办公网', network_type: 1, desc: '深圳科技园办公出口' },
-  { id: 12, name: '北京办公网', network_type: 1, desc: '北京中关村办公出口' },
+  { id: 12, name: '北京办公网', network_type: 1, desc: '北京科技园办公出口' },
   { id: 21, name: '外部接入网', network_type: 2, desc: '员工家庭宽带与移动网络' }
 ];
 var NET_NETWORKS = [
@@ -643,7 +643,7 @@ var NET_NETWORKS = [
   },
   {
     id: 'nw-3', name: '北京办公网', group_id: 12, group_name: '北京办公网', network_type: 1,
-    desc: '中关村办公出口', location_type: 1, address: '北京市海淀区中关村', coordinate: '',
+    desc: '科技园办公出口', location_type: 1, address: '北京市海淀区科技园', coordinate: '',
     local_ip_judge: 1, local_ipv4_rule: '10.20.0.0/16', local_ipv6_rule: '',
     exit_ip_judge: 3, exit_ipv4_rule: '', exit_ipv6_rule: '',
     remote_ip_judge: 3, remote_ipv4_rule: '', remote_ipv6_rule: ''
@@ -1025,14 +1025,14 @@ var SYS_PAGE = {
 
 /* 产品许可：views/System/License/index.vue */
 var SYS_LICENSE = {
-  customer: '中关村发展集团股份有限公司',
+  customer: '示例集团',
   expire: '2027-12-31',
   st: '正常',
   code: 'ZGC-SAG-2027-0001',
   file: { name: 'sag-license-2027.lic', type: '正式许可', importAt: '2026-01-05 09:12', expireAt: '2027-12-31' },
   /* LicenseTable.vue：首两列跨行合并（客户名称 / 许可有效期），状态列展示节点状态 */
   licenseRows: [
-    { project_name: '中关村发展集团股份有限公司', dead_line: '2027-12-31', node_status: 0 }
+    { project_name: '示例集团', dead_line: '2027-12-31', node_status: 0 }
   ],
   gates: [
     { k: 'security', t: '零信任安全接入网关', ok: 1 },

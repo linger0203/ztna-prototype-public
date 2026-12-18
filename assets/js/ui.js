@@ -15,12 +15,16 @@ var UI = (function () {
   }
 
   /* ------------------------- 基础反馈 ------------------------- */
+  /* toast：同一位置只留一条，新提示直接替换旧提示，避免两条叠在一起互相压住 */
+  var toastTimer = null;
   function toast(msg, type) {
+    Array.prototype.forEach.call(document.querySelectorAll('.lp-toast'), function (n) { n.remove(); });
+    clearTimeout(toastTimer);
     var el = document.createElement('div');
     el.className = 'lp-toast' + (type ? ' is-' + type : '');
     el.innerHTML = (type === 'success' ? sagIcon('icon-tick', 16) : '') + '<span>' + esc(msg) + '</span>';
     document.body.appendChild(el);
-    setTimeout(function () { el.remove(); }, 2200);
+    toastTimer = setTimeout(function () { el.remove(); }, 2200);
   }
 
   /* 提示图标口径：研发 BaseCard 的 titleSmall 与 sag-table 表头 tooltip 统一用 sag-icon name="details" */

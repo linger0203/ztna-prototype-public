@@ -6,7 +6,7 @@
      · 新建学习：跨数据中心/分组多选，逐个可改时长，默认 7 天，可批量应用
      · 设置（2026-12-17 研发《应用画像设置合并方案》，同日两轮按沁反馈改）：两个独立数据块
        （白块 + 块间 8px 浅灰分隔带 + 贴抽屉左边的蓝竖条标题）——
-       数据分析引擎（启用开关 / 管控台地址 / 身份 ID / 身份密钥 / 测试连接 / 网关上报地址 / UDP 端口 / 缓存条数 / 请求内容 / 返回内容）
+       数据分析引擎（启用开关 / 管控引擎地址 / 身份 ID / 身份密钥 / 测试连接 / 网关上报地址 / UDP 端口 / 缓存条数 / 请求内容 / 返回内容）
        + 语义分析（当前提示词）；两个地址都是引擎地址，只是使用方不同；不折叠、正文不堆说明，`?` 气泡一句话到底
    每次变更都写一条操作日志，落到 审计 › 操作日志（资源 / 应用画像）。
    ========================================================================== */
@@ -83,18 +83,8 @@
   }
 
   /* ---------------------------- 插画 ---------------------------- */
-  var ILL_INIT = '<svg viewBox="0 0 220 132" width="220" height="132" fill="none" aria-hidden="true">'
-    + '<rect x="30" y="14" width="162" height="104" rx="8" stroke="#D8E6F2" stroke-width="1.4" stroke-dasharray="5 4"/>'
-    + '<circle cx="19" cy="50" r="3" fill="#CBDFF1"/><circle cx="13" cy="64" r="2" fill="#DEEAF6"/>'
-    + '<rect x="48" y="36" width="126" height="70" rx="6" fill="#fff" stroke="#8FC3EA" stroke-width="1.5"/>'
-    + '<path d="M48 44a8 8 0 018-8h110a8 8 0 018 8v6H48v-6z" fill="#EAF4FC"/>'
-    + '<circle cx="57" cy="44" r="2.4" fill="#8FC3EA"/>'
-    + '<rect x="60" y="62" width="44" height="5" rx="2.5" fill="#BFDCF2"/>'
-    + '<rect x="60" y="76" width="84" height="5" rx="2.5" fill="#E4EFF8"/>'
-    + '<rect x="60" y="88" width="64" height="5" rx="2.5" fill="#E4EFF8"/>'
-    + '<circle cx="152" cy="80" r="10" fill="#EAF8EE"/>'
-    + '<path d="M147 80l3.4 3.4L157 76" stroke="#00B42A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
-    + '</svg>';
+  /* 空态插图（UI 2026-12-18 新出「还没有应用画像」，640×360 @2x） */
+  var ILL_INIT = '<img class="pf-ill" src="assets/img/pf-empty.png" width="280" height="158" alt="" aria-hidden="true">';
 
   var ILL_PICK = '<svg viewBox="0 0 220 132" width="220" height="132" fill="none" aria-hidden="true">'
     + '<rect x="34" y="22" width="150" height="92" rx="6" fill="#F7FAFD" stroke="#DCE7F2" stroke-width="1.4"/>'
@@ -109,29 +99,8 @@
     + '<rect x="192" y="80" width="10" height="4" rx="2" fill="#E4EFF8"/>'
     + '</svg>';
 
-  /* 分析中：请求流 → 聚类 → 模块，中间一个转动的弧 */
-  var ILL_ANALYZE = '<svg viewBox="0 0 220 132" width="220" height="132" fill="none" aria-hidden="true">'
-    + '<rect x="14" y="26" width="52" height="7" rx="3.5" fill="#E4EFF8"/>'
-    + '<rect x="14" y="43" width="40" height="7" rx="3.5" fill="#EDF4FA"/>'
-    + '<rect x="14" y="60" width="52" height="7" rx="3.5" fill="#EDF4FA"/>'
-    + '<rect x="14" y="77" width="34" height="7" rx="3.5" fill="#EDF4FA"/>'
-    + '<rect x="14" y="94" width="46" height="7" rx="3.5" fill="#EDF4FA"/>'
-    + '<path d="M72 66h18m0 0l-5-5m5 5l-5 5" stroke="#BFDCF2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
-    + '<circle cx="112" cy="66" r="20" fill="#F4FAFF" stroke="#8FC3EA" stroke-width="1.5"/>'
-    + '<path d="M112 50a16 16 0 0113.9 8" stroke="#0095E5" stroke-width="2.6" stroke-linecap="round"/>'
-    + '<path d="M112 82a16 16 0 01-13.9-8" stroke="#0095E5" stroke-width="2.6" stroke-linecap="round" opacity=".28"/>'
-    + '<circle cx="112" cy="66" r="4.5" fill="#0095E5"/>'
-    + '<path d="M134 66h16m0 0l-5-5m5 5l-5 5" stroke="#BFDCF2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
-    + '<rect x="156" y="30" width="50" height="26" rx="5" fill="#fff" stroke="#8FC3EA" stroke-width="1.4"/>'
-    + '<rect x="163" y="37" width="26" height="4" rx="2" fill="#BFDCF2"/>'
-    + '<rect x="163" y="45" width="36" height="4" rx="2" fill="#E4EFF8"/>'
-    + '<rect x="156" y="66" width="50" height="26" rx="5" fill="#fff" stroke="#8FC3EA" stroke-width="1.4"/>'
-    + '<rect x="163" y="73" width="34" height="4" rx="2" fill="#BFDCF2"/>'
-    + '<rect x="163" y="81" width="22" height="4" rx="2" fill="#E4EFF8"/>'
-    + '<rect x="156" y="102" width="50" height="26" rx="5" fill="#fff" stroke="#DCE7F2" stroke-width="1.4" stroke-dasharray="4 3"/>'
-    + '<rect x="163" y="109" width="30" height="4" rx="2" fill="#E4EFF8"/>'
-    + '<rect x="163" y="117" width="20" height="4" rx="2" fill="#EFF5FA"/>'
-    + '</svg>';
+  /* 分析中插图（UI 2026-12-18 新出「正在分析模块结构」，642×360 @2x） */
+  var ILL_ANALYZE = '<img class="pf-ill" src="assets/img/pf-analyzing.png" width="280" height="157" alt="" aria-hidden="true">';
 
   /* ---------------------------- 主渲染 ---------------------------- */
   /* 查询串只在「变了」的时候解析一次：否则每点一次批次 / 切一次页签重渲染，
@@ -179,19 +148,17 @@
   }
 
   function initHtml() {
-    return '<div class="pf-init">' + ILL_INIT
+    return '<div class="pf-init pf-init-empty">' + ILL_INIT
       + '<div class="t1">还没有应用画像</div>'
-      + '<div class="t2">应用画像从真实访问里长出来。选一个应用开启学习，学习期采集到的请求会自动聚合成模块清单和主 API，校准发布后 TA 才能按模块做行为基线。</div>'
-      + '<button class="el-button el-button--primary pf-cta" data-act="new-learn">新建应用学习</button>'
-      + '<div class="pf-hint">需先配置数据分析引擎与语义分析模型，<a class="lk" data-act="setting">去设置</a></div>'
+      + '<div class="t2">首次使用需先完成应用画像设置，再新建应用学习。</div>'
+      + '<button class="el-button el-button--primary pf-cta" data-act="setting">去设置</button>'
       + '</div>';
   }
 
   function pickHtml() {
     return '<div class="pf-init">' + ILL_PICK
       + '<div class="t1">选一个应用看画像</div>'
-      + '<div class="t2">左侧列出已学过或正在学的应用。点进去能看到它每次学习的结果：模块清单、模块分析和采集到的请求。</div>'
-      + '<div class="pf-hint">要给还没学过的应用做画像，点左上的「＋ 新建学习」</div>'
+      + '<div class="t2">选择一个应用，查看它的学习批次与画像结果</div>'
       + '</div>';
   }
 
@@ -208,7 +175,7 @@
     if (S.kw) list = list.filter(function (a) { return a.name.indexOf(S.kw) > -1 || a.id.indexOf(S.kw) > -1; });
     var h = '<div class="pf-left"><div class="pf-left-head">'
       + '<div class="row1"><span class="t">应用<span class="cnt">' + all.filter(function (a) { return (a.batches || []).length > 0; }).length + '</span></span>'
-      + '<span class="lk" data-act="new-learn">＋ 新建学习</span></div>'
+      + '<span class="lk pf-newlearn" data-act="new-learn">' + uiIcon('newly_added', 12) + '新建学习</span></div>'
       + '<div class="sch">' + UI.input('搜索应用名称或标识', S.kw, 'data-kw="1"') + '</div>'
       + '</div><div class="pf-app-list">';
     if (!list.length) h += '<div class="empty-block" style="padding:40px 0;font-size:13px">无匹配应用</div>';
@@ -221,7 +188,7 @@
         : '<span class="tag tag-gray">已取消</span>';
       h += '<div class="pf-app' + (S.app === a.id ? ' on' : '') + '" data-app="' + a.id + '">'
         + '<div class="r1"><span class="nm" title="' + esc(a.name) + '">' + esc(a.name) + '</span>' + badge
-        + '</div><div class="sub"><span>学习 ' + a.batches.length + ' 次</span><i>·</i><span>添加 ' + a.at + '</span></div></div>';
+        + '</div><div class="sub"><span>' + a.batches.length + ' 个版本</span><span>添加于 ' + a.at + '</span></div></div>';
     });
     return h + '</div></div>';
   }
@@ -229,6 +196,23 @@
   function dcOfGroup(grp) {
     var hit = PF_DC.filter(function (d) { return d.grps.indexOf(grp) > -1; })[0];
     return hit ? hit.n : '—';
+  }
+  /* 应用所属数据中心的权威口径：WEB_APPS.dc（dc-sz / dc-bj…）→ DATA_CENTERS 名称。
+     分组名在不同中心会重名（如「零信任应用组」既有深圳应用也有北京 KMS），不能拿分组反推中心。 */
+  function dcNameOfMeta(meta) {
+    if (!meta) return '—';
+    if (meta.dc && meta.dc.indexOf('dc-') === 0) {
+      var hit = DATA_CENTERS.filter(function (d) { return d.id === meta.dc; })[0];
+      if (hit) return hit.n;
+    }
+    if (meta.dc && meta.dc !== '—' && meta.dc.indexOf('dc-') !== 0) return meta.dc;
+    return dcOfGroup(meta.grp);
+  }
+  function appDcLabel(a) {
+    if (!a) return '—';
+    if (a.dc && a.dc.indexOf('dc-') === 0) return dcNameOfMeta(a);
+    if (a.dc) return a.dc;
+    return dcOfGroup(a.grp);
   }
 
   function onProfilePage() {
@@ -247,7 +231,7 @@
     if (!app) {
       return '<div class="pf-right"><div class="pf-head"><div class="tt">'
         + '<div class="t1">应用画像</div>'
-        + '<div class="t2">左侧列出已学过或正在学的应用，选一个查看它的学习批次与画像</div>'
+        + '<div class="t2">左侧列出已学过或正在学的应用</div>'
         + '</div><div class="acts"><button class="el-button" data-act="setting">设置</button></div></div>'
         + '<div class="pf-body pf-body-full">' + pickHtml() + '</div></div>';
     }
@@ -285,16 +269,17 @@
 
   function batchTableHtml(app, cur) {
     var h = '<table class="pf-batch-table"><thead><tr>'
-      + '<th style="width:36px"></th><th>版本 / 学习窗口</th><th style="width:72px">时长</th>'
-      + '<th class="num" style="width:96px">采集条数</th><th class="num" style="width:72px">模块数</th>'
-      + '<th style="width:150px">状态</th><th style="width:148px">最近发布时间</th><th style="width:140px">操作</th>'
+      + '<th style="width:36px"></th><th style="width:80px">版本信息</th><th style="width:172px">学习窗口</th>'
+      + '<th style="width:60px">时长</th>'
+      + '<th class="num" style="width:88px">采集条数</th><th class="num" style="width:60px">模块数</th>'
+      + '<th style="width:140px">状态</th><th style="width:136px">最近发布时间</th><th style="width:132px">操作</th>'
       + '</tr></thead><tbody>';
     app.batches.forEach(function (b) {
       var on = cur && b.id === cur.id;
       var st = stBadge(b.st);
       if (b.st === 'lr') {
-        st += '<div style="color:var(--sag-helper-color);font-size:12px">剩余 ' + leftOf(b) + '</div>'
-          + '<div class="pf-progress"><i style="width:' + pctOf(b) + '%"></i></div>';
+        /* 状态列只放状态 + 进度条；剩余时长不再挤在状态字段里（学习窗口列已有起止） */
+        st += '<div class="pf-progress"><i style="width:' + pctOf(b) + '%"></i></div>';
       }
       var mainOp = b.st === 'pd' || b.st === 'rp'
         ? '<a class="el-button is-text" data-pub="' + b.id + '">' + (b.st === 'rp' ? '重新发布' : '发布') + '</a>'
@@ -303,7 +288,8 @@
         : '';
       h += '<tr class="' + (on ? 'on' : '') + (S.flash === b.id ? ' is-flash' : '') + '" data-batch="' + b.id + '">'
         + '<td><span class="el-radio' + (on ? ' is-checked' : '') + '"><span class="el-radio__box' + (on ? ' is-checked' : '') + '"></span></span></td>'
-        + '<td class="' + (on ? 'cur' : '') + '">' + b.id + '<div style="color:var(--sag-helper-color);font-size:12px">' + b.ct + ' ~ ' + b.et.slice(5, 10) + '</div></td>'
+        + '<td class="' + (on ? 'cur' : '') + '" title="批次 ' + esc(b.id) + '">' + verOf(app, b) + '</td>'
+        + '<td title="' + b.ct + ' ~ ' + b.et + '">' + b.ct.slice(5, 16) + ' ~ ' + b.et.slice(5, 16) + '</td>'
         + '<td>' + b.days + ' 天</td><td class="num">' + num(b.cnt) + '</td>'
         + '<td class="num">' + (b.st === 'lr' ? '—' : num(b.mod)) + '</td>'
         + '<td>' + st + '</td><td style="color:var(--sag-helper-color)">' + (b.pt || '—') + '</td>'
@@ -341,16 +327,15 @@
     if (!batch) return '';
     var editable = batch.st !== 'pb';   /* v2.10：只有已发布不可改 */
     if (batch.st === 'lr') {
-      return '<div class="pf-content-head"><div class="pf-tabs"><span class="pf-tab on">请求列表</span></div>'
-        + '<div class="pf-meta">批次 ' + batch.id + ' · 实时采集中</div></div>'
+      return '<div class="pf-content-head"><div class="pf-tabs"><span class="pf-tab on">请求列表</span></div></div>'
         + reqHtml(app, batch, true);
     }
     if (batch.st === 'an') {
       return '<div class="pf-analyzing">' + ILL_ANALYZE
         + '<div class="t1">正在分析…</div>'
-        + '<div class="t2">本次采集 ' + num(batch.cnt) + ' 条请求 · ' + batch.usr + ' 个用户，预计 5 秒左右出结果</div>'
+        + '<div class="t2">本次采集 ' + num(batch.cnt) + ' 条请求 · ' + batch.usr + ' 个用户</div>'
         + '<div class="bar"><i></i></div>'
-        + '<div class="hint">不用守在这一页，分析完成后批次会变成「待发布」</div></div>';
+        + '<div class="hint">分析完成后批次转为「待发布」</div></div>';
     }
     /* 对比模式接管整个内容区（旧原型 pfCmpView）：差异清单比挤在页签里看得清 */
     if (S.cmp.on) return cmpView(app, batch);
@@ -389,7 +374,7 @@
       return '<div class="empty-block" style="padding:72px 0">'
         + '<div>该批次没有识别出模块</div>'
         + '<div style="font-size:12px;max-width:420px;line-height:20px;text-align:center">'
-        + '请求已采集，但聚类结果为空。检查「设置」里的数据分析引擎连通性与当前提示词，再重新发起学习。</div></div>';
+        + '请检查数据分析引擎配置后重新发起学习。</div></div>';
     }
     var kw = S.modKw || '';
     var hit = kw ? mods.filter(function (m) {
@@ -402,16 +387,16 @@
 
     var h = '<div class="pf-tipbar' + (editable ? '' : ' is-lock') + '">'
       + (editable
-        ? '<b>每个模块选择设置一条主 API</b>　命中这条 API 的请求即算访问该模块；发布后模块与敏感等级会写进 TA 的行为基线，用于访问异常检测。'
-        : '当前批次<strong>已发布</strong>，模块清单只读。要调整主 API、敏感等级或模块名，请先在上方取消发布。')
+        ? '<b>每个模块需设置一条主 API</b>　命中该 API 的请求计入模块调用；发布后模块与敏感等级写入 TA 行为基线。'
+        : '已发布，模块清单只读；修改前请先取消发布。')
       + '</div>';
 
     h += '<div class="pf-modbar"><div class="l">'
-      + '<a class="lnk" data-exp-all="1">' + (S.expAll ? '收起全部' : '展开全部') + '</a>'
+      + '<a class="lnk pf-expall" data-exp-all="1">' + uiIcon(S.expAll ? 'details_retract' : 'details_expand', 12) + (S.expAll ? '收起全部' : '展开全部') + '</a>'
       + '<span class="sep">共 ' + hit.length + ' 个模块</span></div>'
       + '<div class="r"><span class="el-input" style="width:220px"><span class="el-input__wrapper">'
       + '<input class="el-input__inner" placeholder="搜索模块名或 API" data-mod-kw value="' + esc(kw) + '">'
-      + '<span class="el-input__suffix">' + sagIcon('search', 14) + '</span></span></span></div></div>';
+      + '<span class="el-input__suffix">' + uiIcon('search', 14) + '</span></span></span></div></div>';
 
     h += '<table class="el-table is-fixed-layout pf-mod-table"><colgroup>'
       + '<col style="width:36px"><col style="width:68px"><col style="width:170px"><col style="width:74px">'
@@ -482,11 +467,12 @@
   /* ---------------------------- 模块分析 ----------------------------
      逐块对齐旧原型 pfAnalysis：四卡色序 b1 蓝 / b2 红 / b3 绿 / b4 橙
      → 第一行（调用量 + 规模分布）→ 第二行（覆盖度散点 + 常用用户）→ 敏感模块访问列表。 */
+  /* 指标卡图标（UI 2026-12-18 新图标库：模块数 / 人均访问模块 / 常用模块 / 冷门模块） */
   var AN_ICON = {
-    grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
-    bars: 'M5 19v-8M12 19V5M19 19v-5',
-    up: 'M4 16l5-5 3 3 7-7',
-    down: 'M4 8l5 5 3-3 7 7'
+    grid: 'mukuaishu',
+    bars: 'renyunfangwenmukuai',
+    up: 'changyongmukuai',
+    down: 'lingmenmukuai'
   };
 
   /* 用户 × 模块矩阵（旧原型 pfUserMatrix）：模块热度 × 用户偏好，冷门模块给部分用户置 0 */
@@ -513,7 +499,7 @@
       return '<div class="empty-block" style="padding:72px 0">'
         + '<div>该批次没有识别出模块，暂无分析数据</div>'
         + '<div style="font-size:12px;max-width:420px;line-height:20px;text-align:center">'
-        + '模块清单为空时不出分析图表。检查「设置」里的数据分析引擎连通性与当前提示词，再重新发起学习。</div></div>';
+        + '请检查数据分析引擎配置后重新发起学习。</div></div>';
     }
     var total = mods.length;
     var totalUsr = batch.usr || 1;
@@ -571,9 +557,8 @@
     h += '<div class="pf-chart-box r"><div class="ch"><span class="ct">模块规模分布</span>'
       + '<span class="cd">按 API 数 · 点色块切换</span></div>'
       + donutSvg(bk, sel, mods.length)
-      + '<div class="pf-hint">' + (sp >= 50
-        ? '单 API 模块占 ' + sp + '%，聚类偏碎，建议合并或重新学习。'
-        : '单 API 模块占 ' + sp + '%，分布正常。') + '</div></div>';
+      + (sp >= 50 ? '<div class="pf-hint">单 API 模块占 ' + sp + '%，建议合并或重新学习。</div>' : '')
+      + '</div>';
     h += '</div>';
 
     /* 第二行：模块覆盖度气泡图 + 常用用户 */
@@ -672,8 +657,7 @@
         + '<td style="text-align:right;color:var(--sag-helper-color)">' + used + '/' + mods.length + '</td></tr>';
     });
     h += '</tbody></table></div>'
-      + '<div class="pf-hint">前 3 名占 ' + top3Pct + '% 请求，人均访问 ' + perCap + ' 个模块。'
-      + '榜单里若有运维/集成账号，属自动化调用，行为基线和人不同，发布后单独看。</div></div>';
+      + '<div class="pf-hint">前 3 名占 ' + top3Pct + '% 请求，人均访问 ' + perCap + ' 个模块。</div></div>';
     return h;
   }
 
@@ -700,8 +684,7 @@
 
     if (!rows.length) {
       h += '<div class="pf-sens-empty"><b>敏感度还没有标记</b>'
-        + '<span>敏感度由管理员人工标记，系统不会自动识别。请到「模块清单」给薪资、人事、设备控制这类业务模块标上高敏 / 中敏，'
-        + '标记后这里才会列出哪些账号在访问它们。</span>'
+        + '<span>敏感度不会自动识别，请先在「模块清单」标记高敏 / 中敏模块。</span>'
         + '<a class="el-button is-text" data-tab-link="0">去「模块清单」标记</a></div></div>';
       return h;
     }
@@ -727,9 +710,7 @@
         + '<td class="uc-cell"><span class="uline" data-tip-html="' + encodeURIComponent(tip) + '">'
         + chips + '</span></td></tr>';
     });
-    h += '</tbody></table>'
-      + '<div class="pf-hint">只看高敏 / 中敏模块，未标敏感度的模块不在这里出现。'
-      + '如果某个高敏模块几乎全员都在访问，先回头看敏感度是不是标错了，或者这个模块本来就该拆成"看"和"改"两部分。</div></div>';
+    h += '</tbody></table></div>';
     return h;
   }
 
@@ -837,9 +818,7 @@
       + '<span><i style="background:#2B5CE6"></i>半数以上用户常用</span>'
       + '<span><i style="background:#7FA9F0"></i>两成到半数用户</span>'
       + '<span><i style="background:#C9CFDA"></i>不足两成，优先核是否误聚</span>'
-      + '</div>'
-      + '<div class="pf-hint">右上＝全员都在用，主 API 不能选错；左下＝少数人或疑误聚，优先核一核；气泡越大 API 越多，聚类越粗。</div>'
-      + '</div>';
+      + '</div></div>';
   }
 
 
@@ -965,10 +944,8 @@
   }
 
   /* 数字卡：圆形浅底图标 + 灰标题（口径收进问号）+ 大数字。全站数字卡统一这个骨架 */
-  function metCard(cls, path, title, tip, value, unit) {
-    return '<div class="pf-mcard"><span class="ic ' + cls + '">'
-      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
-      + 'stroke-linecap="round" stroke-linejoin="round"><path d="' + path + '"/></svg></span>'
+  function metCard(cls, icon, title, tip, value, unit) {
+    return '<div class="pf-mcard"><span class="ic ' + cls + '">' + uiIcon(icon, 20) + '</span>'
       + '<div class="kh"><span class="t">' + esc(title) + (tip ? UI.tipHtml(tip) : '') + '</span>'
       + '<span class="n">' + value + (unit ? '<em>' + unit + '</em>' : '') + '</span></div></div>';
   }
@@ -995,8 +972,7 @@
     return ka < kb;
   }
 
-  var ICO_CLOCK = '<svg viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" '
-    + 'stroke-width="1.1"><circle cx="7" cy="7" r="5.4"/><path d="M7 4.2v3.1l2 1.2" stroke-linecap="round"/></svg>';
+  var ICO_CLOCK = uiIcon('date_selection', 14);   /* 新图标库：日期选择 */
   var ICO_CLR = '<svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3">'
     + '<path d="M3 3l6 6M9 3l-6 6" stroke-linecap="round"/></svg>';
 
@@ -1159,10 +1135,10 @@
   }
 
   function liveHtml(b) {
-    return '<div class="pf-live"><span class="dot"></span><b>实时采集中</b>'
-      + '<span class="i">已采集 <b>' + num(b.cnt) + '</b> 条请求</span><span class="sep"></span>'
+    return '<div class="pf-live"><span class="dot"></span>'
+      + '<span class="i">实时采集中，已采集 <b>' + num(b.cnt) + '</b> 条请求，学习结束后统一做模块聚合与大模型语义分析</span>'
+      + '<span class="sep"></span>'
       + '<span class="i">数据更新于 <b>' + (b.liveAt || nowStr().slice(11, 19)) + '</b></span>'
-      + '<span class="note">这些请求是画像的数据源：学习结束后统一做模块聚合与大模型语义分析，产出模块清单和主 API</span>'
       + '</div>';
   }
 
@@ -1181,13 +1157,13 @@
 
     var h = learning ? liveHtml(batch) : '';
     h += '<div class="pf-met">'
-      + metCard('b1', 'M4 6h16M4 12h16M4 18h10', '总请求数',
+      + metCard('b1', 'application_visits', '总请求数',
         '本批累计采集到的请求条数，按采集总量计，不随下方筛选变化；表格里只展示抽样明细', num(stat.total))
-      + metCard('b2', 'M12 3l8 4.5-8 4.5-8-4.5zM4 12l8 4.5 8-4.5M4 16.5l8 4.5 8-4.5', '会话片段',
+      + metCard('b2', 'session_record', '会话片段',
         '同一用户连续访问同一页面的一段操作切成一个片段，用来还原操作路径；按采集总量折算', num(stat.seg))
-      + metCard('b3', 'M16 19v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V19M9.5 9.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M17 11a3 3 0 1 0 0-6', '用户数',
+      + metCard('b3', 'users_online', '用户数',
         '本批出现过的独立账号数，同一账号多次访问只算一次', num(stat.usr))
-      + metCard('b4', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v5l3.5 2', '时间跨度',
+      + metCard('b4', 'response_time', '时间跨度',
         '学习窗口起止折算（学习中算到当前时刻），用来判断数据是否覆盖完整工作周期', stat.span)
       + '</div>';
 
@@ -1211,9 +1187,6 @@
       + '<label class="pf-cb"><input type="checkbox" data-hide="bg"' + (S.reqHide.bg ? ' checked' : '') + '>隐藏后台请求</label>'
       + '<label class="pf-cb"><input type="checkbox" data-hide="timed"' + (S.reqHide.timed ? ' checked' : '') + '>隐藏定时刷新</label>'
       + '<label class="pf-cb"><input type="checkbox" data-hide="chan"' + (S.reqHide.chan ? ' checked' : '') + '>隐藏 Channel 请求</label>'
-      + '<span class="pf-hint pf-fcount">' + (learning
-        ? '已采集 ' + num(batch.cnt || all.length) + ' 条，当前显示最近 ' + num(total) + ' 条'
-        : '共 ' + num(batch.cnt || all.length) + ' 条采集数据，当前显示 ' + num(total) + ' 条') + '</span>'
       + '</div>';
 
     h += '<table class="el-table is-fixed-layout pf-req-table"><colgroup>'
@@ -1228,7 +1201,7 @@
 
     if (!total) {
       h += '<tr><td class="el-table__cell" colspan="9"><div class="pf-req-empty">'
-        + '没有匹配的采集数据，试试放宽筛选条件</div></td></tr>';
+        + '没有匹配的采集数据</div></td></tr>';
     } else {
       var start = (page - 1) * size;
       var n = Math.min(size, total - start);
@@ -1740,12 +1713,14 @@
     var h = '';
     PF_DC.forEach(function (dc) {
       var hit = WEB_APPS.filter(function (a) {
-        return dc.grps.indexOf(a.grp) > -1
+        return dcNameOfMeta(a) === dc.n
           && (!kw || a.name.toLowerCase().indexOf(kw) > -1 || a.id.toLowerCase().indexOf(kw) > -1);
       });
       if (!hit.length) return;
       h += '<div class="pf-pn lv0">' + esc(dc.n) + '</div>';
-      dc.grps.forEach(function (g) {
+      var grps = [];
+      hit.forEach(function (a) { if (grps.indexOf(a.grp) < 0) grps.push(a.grp); });
+      grps.forEach(function (g) {
         var ga = hit.filter(function (a) { return a.grp === g; });
         if (!ga.length) return;
         h += '<div class="pf-pn lv1">' + esc(g) + '</div>';
@@ -1775,7 +1750,7 @@
       + '<th style="width:150px">学习时长</th><th style="width:56px">操作</th></tr></thead><tbody>';
     ids.forEach(function (id) {
       var a = appById(id) || WEB_APPS.filter(function (x) { return x.id === id; })[0] || { name: id, dc: '—', grp: '—' };
-      h += '<tr><td>' + esc(a.name) + '</td><td style="color:var(--sag-helper-color)">' + esc((a.dc || '—') + ' / ' + (a.grp || '—')) + '</td>'
+      h += '<tr><td>' + esc(a.name) + '</td><td style="color:var(--sag-helper-color)">' + esc(appDcLabel(a) + ' / ' + (a.grp || '—')) + '</td>'
         + '<td>' + numHtml('pfDay_' + id, SEL[id], 1) + ' <span class="u">天</span></td>'
         + '<td><a class="el-button is-text" data-rm="' + id + '">移除</a></td></tr>';
     });
@@ -1905,14 +1880,15 @@
           var ids = selApps();
           if (!ids.length) return;
           var now = nowStr().slice(0, 16);
-          var first = null;
+          var first = null, otherDc = 0;
           ids.forEach(function (id) {
             var a = appById(id);
             if (!a) {
               var meta = WEB_APPS.filter(function (x) { return x.id === id; })[0] || { name: id, grp: '—' };
-              a = { id: id, name: meta.name, dc: dcOfGroup(meta.grp), grp: meta.grp, at: now.slice(0, 10), batches: [] };
+              a = { id: id, name: meta.name, dc: dcNameOfMeta(meta), grp: meta.grp, at: now.slice(0, 10), batches: [] };
               PF_APPS.push(a);
             }
+            if (a.dc !== curDc().n) otherDc++;
             var d = SEL[id];
             var bid = 'PF-' + now.slice(0, 10).replace(/-/g, '') + '-0' + (a.batches.length + 1);
             /* 结束时间按天推 */
@@ -1925,7 +1901,7 @@
             });
             audit('发起学习「' + a.name + '」，学习时长 ' + d + ' 天',
               '应用：' + a.name + '（' + a.id + '）；批次：' + bid + '；采集窗口 ' + now + ' 起 ' + d + ' 天', a.name);
-            if (!first) first = a;
+            if (!first && a.dc === curDc().n) first = a;   /* 优先落在当前数据中心的已选应用 */
           });
           SEL = {};
           close();
@@ -1934,7 +1910,8 @@
             S.flash = first.batches[0].id;
             resetReq();
           }
-          UI.toast('已发起 ' + ids.length + ' 个应用的学习，进入学习中', 'success');
+          UI.toast('已发起 ' + ids.length + ' 个应用的学习，进入学习中'
+            + (otherDc ? '（' + otherDc + ' 个在其他数据中心，切换数据中心查看）' : ''), 'success');
           render(document.getElementById('pageHost'));
           var host = document.getElementById('pageHost');
           if (host) host.scrollTop = 0;
@@ -1951,18 +1928,19 @@
   /* ---------------------------- 设置 ----------------------------
      2026-12-17 研发《应用画像设置合并方案》：一台数据分析引擎，两侧对接
        · 两个独立数据块（白块 + 块间浅灰分隔带，竹云规范 4.2.5 表单抽屉）：
-         数据分析引擎（开关 / 管控台地址 / 身份 / 密钥 / 测试连接 / 网关上报地址 / UDP 端口 / 采集量）
+         数据分析引擎（开关 / 管控引擎地址 / 身份 / 密钥 / 测试连接 / 网关上报地址 / UDP 端口 / 采集量）
          + 语义分析（当前提示词）
-       · 两个地址都是这台数据分析引擎的地址，只是使用方不同（沁 12-17 二轮）：
-         管控台地址 = 管控台直连引擎（HTTP/HTTPS）；网关上报地址 = 下发给网关，以 UDP 上报。
+       · 两个地址都是这台数据分析引擎的地址，只是使用方不同（12-18 定名「管控引擎地址」）：
+         管控引擎地址 = 管控台通信的引擎地址（HTTP/HTTPS）；网关上报地址 = 网关发送请求数据的引擎地址（UDP 上报）。
          地址框独占一行给足宽度，UDP 端口单独一行。
-       · 提示说明只留一句到底，其余不进正文；总机关闭时网关相关字段整组置灰禁用（规范 §5.4） */
+       · 提示说明只留一句到底，其余不进正文；总机关闭时网关相关字段整组置灰禁用（规范 §5.4）
+       · 身份密钥：已配置密钥以密文回显（type=password），眼睛图标切换明/密文 */
   var PF_ENGINE_TIP = '管控台与网关各用一个引擎地址，网络部署不同时可以不一样。请求采集、会话切分、模块聚类都在引擎完成。';
   var PF_SW_TIP = '全局生效。关闭后停止采集、无法发起学习；已发布画像和业务转发不受影响。';
-  var PF_URL_TIP = '管控台访问引擎的地址（HTTP/HTTPS），测试连接、学习、发布都走这里。';
-  var PF_ADDR_TIP = '网关通过 UDP 把访问记录发到这里。\n'
-    + '与管控台同主机：跟随「管控台地址」的主机名；\n'
-    + '另行填写：网关与引擎内网直连、或隔着 NAT 时用。';
+  var PF_URL_TIP = '管控台通信的引擎地址，用于开启学习、发布画像';
+  var PF_ADDR_TIP = '网关发送请求数据的引擎地址。\n'
+    + '同管控引擎地址：跟随管控引擎地址；\n'
+    + '另行填写：网关与引擎隔着 NAT 或外网时使用。';
   var PF_PORT_TIP = '网关通过 UDP 上报访问记录的端口，默认 9500。';
   var PF_QUEUE_TIP = '网关最多暂存的访问记录条数（1024–32768），满则丢弃新记录。';
   var PF_REQ_TIP = '单条请求最多记录的字节数（0–16384），0 表示不记录。';
@@ -1981,6 +1959,8 @@
   function pfHostOk(h) { return /^(\[[0-9a-fA-F:]+\]|[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?)$/.test(h); }
 
   function settingDrawer() {
+    /* 初始引导页进来的设置流程：当前数据中心还没有任何学习批次 → 保存后自动进入第二步「新建应用学习」 */
+    var initFlow = !dcAppList().some(function (a) { return (a.batches || []).length > 0; });
     var promptOpts = (window.PROMPTS || []).filter(function (p) { return p.type === '应用画像'; })
       .map(function (p) { return p.name + (p.builtin ? '（内置）' : ''); });
     if (!promptOpts.length) promptOpts = ['应用画像（内置）'];
@@ -2021,10 +2001,11 @@
         + UI.formRow('启用数据分析引擎',
           '<span class="pf-set-sw"><span class="el-switch' + (st.enabled ? ' is-on' : '') + '" id="pfEnabled" role="switch" aria-checked="' + (st.enabled ? 'true' : 'false') + '"></span></span>',
           { tip: PF_SW_TIP })
-        + UI.formRow('管控台地址', UI.input('请输入地址，如 https://10.20.9.28:8443', st.engineUrl, 'id="pfEngineUrl" autocomplete="off"') + err('pfErrUrl'), { required: true, tip: PF_URL_TIP })
+        + UI.formRow('管控引擎地址', UI.input('请输入地址，如 https://10.20.9.28:8443', st.engineUrl, 'id="pfEngineUrl" autocomplete="off"') + err('pfErrUrl'), { required: true, tip: PF_URL_TIP })
         + UI.formRow('身份 ID', UI.input('请输入引擎分配的接入身份 ID', st.engineId, 'id="pfEngineId" autocomplete="off"') + err('pfErrId'), { required: true })
         + UI.formRow('身份密钥', '<span class="el-input"><span class="el-input__wrapper">'
-          + '<input class="el-input__inner" type="password" id="pfEngineKey" placeholder="已配置，留空保持不变" autocomplete="new-password" value=""></span></span>'
+          + '<input class="el-input__inner" type="password" id="pfEngineKey" placeholder="请输入身份密钥" autocomplete="new-password" value="' + esc(st.engineKey || '') + '">'
+          + '<span class="el-input__suffix pf-key-eye" id="pfKeyEye" title="显示或隐藏身份密钥">' + uiIcon('password_unseen', 14) + '</span></span></span>'
           + err('pfErrKey'))
         + bare('<div class="pf-dayset"><button class="el-button" id="pfTestConn" type="button">测试连接</button>'
           + '<span id="pfConn" class="pf-conn"></span></div>')
@@ -2032,7 +2013,7 @@
         + '<div class="pf-set-sub' + (st.enabled ? '' : ' pf-set-off') + '" id="pfGwBody">'
           + UI.formRow('网关上报地址',
             '<div class="pf-set-radio" id="pfAddrMode">'
-              + radio('same', '与管控台同主机', st.collectSame)
+              + radio('same', '同管控引擎地址', st.collectSame)
               + radio('own', '另行填写', !st.collectSame)
             + '</div>'
             + '<span class="el-input' + (st.collectSame ? ' is-readonly' : '') + '"><span class="el-input__wrapper">'
@@ -2053,7 +2034,7 @@
         + UI.formRow('当前提示词', '<span class="pf-set-prompt"><span class="el-select" data-opts=\'' + JSON.stringify(promptOpts)
           + '\' data-value="' + esc(st.prompt) + '" id="pfPromptSel">'
           + '<span class="el-select__wrapper"><span class="el-select__placeholder has-value">' + esc(st.prompt) + '</span>'
-          + '<span class="el-select__suffix">' + sagIcon('arrow_down', 12) + '</span></span></span>'
+          + '<span class="el-select__suffix">' + uiIcon('drop_down', 12) + '</span></span></span>'
           + '<a class="lk pf-set-go" data-go="/system/ai/prompt">去配置</a></span>')
       + '</section>'
       + '</div>';
@@ -2061,7 +2042,7 @@
     UI.drawer({
       title: '应用画像设置', width: 476, bodyClass: 'pf-set-body',
       body: body,
-      footer: '<button class="el-button" data-act="cancel">取消</button><button class="el-button el-button--primary" data-act="ok">保存</button>',
+      footer: '<button class="el-button" data-act="cancel">取消</button><button class="el-button el-button--primary" data-act="ok">' + (initFlow ? '保存并新建学习' : '保存') + '</button>',
       onOk: function (box, close) {
         var q = function (id) { return box.querySelector('#' + id); };
         if (!api.validate()) {
@@ -2080,11 +2061,11 @@
         var queueSize = pfInt(q('pfQueue').value), reqBytes = pfInt(q('pfReq').value), resBytes = pfInt(q('pfRes').value);
         var psel = q('pfPromptSel');
         var prompt = psel.dataset.value || st.prompt;
-        var addrText = (cur.same ? '与管控台同主机 ' : '独立 ') + host + ':' + port + '/UDP';
+        var addrText = (cur.same ? '同管控引擎地址 ' : '独立 ') + host + ':' + port + '/UDP';
 
         var changed = [];
         if (cur.enabled !== !!st.enabled) changed.push('启用数据分析引擎 → ' + (cur.enabled ? '启用' : '关闭'));
-        if (url !== st.engineUrl) changed.push('管控台地址 → ' + url);
+        if (url !== st.engineUrl) changed.push('管控引擎地址 → ' + url);
         if (eid !== st.engineId) changed.push('身份 ID → ' + eid);
         if (key) changed.push('身份密钥已更新');
         if (cur.same !== !!st.collectSame || host !== (st.collectSame ? pfHostOf(st.engineUrl) : st.collectHost) || port !== st.collectPort) {
@@ -2102,11 +2083,15 @@
           st.queueSize = queueSize; st.reqBytes = reqBytes; st.resBytes = resBytes;
           st.prompt = prompt;
           audit('更新「数据分析引擎与语义分析」配置',
-            '启用：' + (cur.enabled ? '是' : '否') + '；管控台地址：' + url + '；身份 ID：' + eid
+            '启用：' + (cur.enabled ? '是' : '否') + '；管控引擎地址：' + url + '；身份 ID：' + eid
             + '；网关上报地址：' + addrText + '；采集量：' + queueSize + ' 条 / ' + reqBytes + ' / ' + resBytes + ' 字节'
             + (changed.length ? '；变动：' + changed.join('、') : '；未变更任何项'), '—');
           UI.toast('配置已保存，将异步下发', 'success');
           render(document.getElementById('pageHost'));
+          /* 初始引导：设置保存完自动接第二步「新建应用学习」，用户不用再点一次按钮 */
+          if (initFlow && st.enabled) {
+            setTimeout(function () { if (!document.querySelector('.sag-drawer')) learnDrawer(null); }, 30);
+          }
         }
 
         if (st.enabled && !cur.enabled) {
@@ -2122,7 +2107,7 @@
       },
       onMount: function (box) {
         var q = function (id) { return box.querySelector('#' + id); };
-        var savedUrl = st.engineUrl, savedId = st.engineId;
+        var savedUrl = st.engineUrl, savedId = st.engineId, savedKey = st.engineKey || '';
         var urlInput = q('pfEngineUrl'), idInput = q('pfEngineId'), keyInput = q('pfEngineKey');
         var hostInput = q('pfCollectHost'), portInput = q('pfCollectPort');
         var queueInput = q('pfQueue'), reqInput = q('pfReq'), resInput = q('pfRes');
@@ -2141,18 +2126,22 @@
           });
         }
         function keyNeeded() { return urlInput.value.trim() !== savedUrl || idInput.value.trim() !== savedId; }
+        /* 地址或身份 ID 变更后必须重填密钥（回显的旧密钥不算重填） */
+        function keyReentered() { return !!keyInput.value && keyInput.value !== savedKey; }
 
         function validate() {
           var ok = true, u = urlInput.value.trim();
-          if (!u) { setErr('url', '请填写管控台地址'); ok = false; }
+          if (!u) { setErr('url', '请填写管控引擎地址'); ok = false; }
           else if (!pfUrlOk(u)) { setErr('url', '请填写 HTTP 或 HTTPS 根地址，如 https://10.20.9.28:8443'); ok = false; }
           else setErr('url', '');
           if (!idInput.value.trim()) { setErr('id', '请填写身份 ID'); ok = false; } else setErr('id', '');
-          if (keyNeeded() && !keyInput.value) { setErr('key', '管控台地址或身份 ID 已变更，请重新输入身份密钥'); ok = false; } else setErr('key', '');
+          if (!keyInput.value) { setErr('key', '请填写身份密钥'); ok = false; }
+          else if (keyNeeded() && !keyReentered()) { setErr('key', '管控引擎地址或身份 ID 已变更，请重新输入身份密钥'); ok = false; }
+          else setErr('key', '');
           if (cur.enabled) {
             var h = cur.same ? pfHostOf(u) : cur.ownHost.trim();
             var pv = pfInt(portInput.value);
-            if (cur.same && !pfUrlOk(u)) { setErr('addr', ''); }   /* 管控台地址本身就不合法时，地址报错不重复提示 */
+            if (cur.same && !pfUrlOk(u)) { setErr('addr', ''); }   /* 管控引擎地址本身就不合法时，地址报错不重复提示 */
             else if (!h || !pfHostOk(h)) { setErr('addr', '请填写网关能访问到的单个 IP 或域名'); ok = false; }
             else setErr('addr', '');
             if (!(pv >= 1 && pv <= 65535)) { setErr('port', '端口为 1–65535 的整数'); ok = false; } else setErr('port', '');
@@ -2234,11 +2223,20 @@
         });
         q('pfTestConn').onclick = function () {
           var el = q('pfConn');
-          var ok = pfUrlOk(urlInput.value.trim()) && !!idInput.value.trim() && !(keyNeeded() && !keyInput.value);
+          var ok = pfUrlOk(urlInput.value.trim()) && !!idInput.value.trim()
+            && !!keyInput.value && !(keyNeeded() && !keyReentered());
           if (!ok) { validate(); el.className = 'pf-conn'; el.textContent = ''; return; }
           el.className = 'pf-conn';
           el.textContent = '连接中…';
           setTimeout(function () { el.className = 'pf-conn ok'; el.textContent = '管控台连接正常'; }, 700);
+        };
+        /* 身份密钥：默认密文展示，点眼睛切换明文/密文 */
+        var keyEye = q('pfKeyEye');
+        if (keyEye) keyEye.onclick = function () {
+          keyInput.type = keyInput.type === 'password' ? 'text' : 'password';
+          var on = keyInput.type === 'text';
+          keyEye.classList.toggle('is-on', on);
+          keyEye.innerHTML = uiIcon(on ? 'password_visible' : 'password_unseen', 14);
         };
         box.querySelectorAll('[data-go]').forEach(function (a) {
           a.onclick = function () {

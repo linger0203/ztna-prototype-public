@@ -165,13 +165,13 @@ var PROMPTS = [
 
 /* ---------------- 应用画像 · 设置 ---------------- */
 /* 口径：2026-12-17 研发《应用画像设置合并方案》——一台数据分析引擎，两侧对接：
-   管控台用「管控台地址」直连引擎，网关用「网关上报地址」以 UDP 上报（两者都是引擎地址、可不同）；enabled 为全局总开关 */
+   管控台用「管控引擎地址」通信，网关用「网关上报地址」以 UDP 上报（两者都是引擎地址、可不同）；enabled 为全局总开关 */
 var PF_SETTING = {
   enabled: true,
   engineUrl: 'https://sag-dataanalysis.example.com:8443',
   engineId: 'sag-appprofile',
   engineKey: '1234567890abcdef',
-  collectSame: true,          /* 网关上报地址：主机与管控台地址相同（UDP 端口单独一行，默认 9500） */
+  collectSame: true,          /* 网关上报地址：选择「同管控引擎地址」时跟随管控引擎地址主机（UDP 端口单独一行，默认 9500） */
   collectHost: '',            /* 另行填写的主机，切回时保留 */
   collectPort: 9500,
   queueSize: 4096,            /* 缓存条数 1024–32768 */
@@ -195,7 +195,7 @@ var PF_DC = [
    ========================================================================== */
 var DATA_CENTERS = [
   { id: 'dc-sz', n: '总部深圳数据中心', desc: '总部生产环境，承载办公、研发与安全类应用', addr: '广东省深圳市南山区科技园', get apps() { return dcStat(this.id).apps; }, get pub() { return dcStat(this.id).pub; }, get svc() { return dcStat(this.id).svc; }, flag: 0 },
-  { id: 'dc-bj', n: '北京灾备数据中心', desc: '灾备环境，承载密钥与报表类应用', addr: '北京市海淀区中关村大街', get apps() { return dcStat(this.id).apps; }, get pub() { return dcStat(this.id).pub; }, get svc() { return dcStat(this.id).svc; }, flag: 1 },
+  { id: 'dc-bj', n: '北京灾备数据中心', desc: '灾备环境，承载密钥与报表类应用', addr: '北京市海淀区科技园大街', get apps() { return dcStat(this.id).apps; }, get pub() { return dcStat(this.id).pub; }, get svc() { return dcStat(this.id).svc; }, flag: 1 },
   { id: 'dc-sh', n: '上海研发数据中心', desc: '研发测试环境，仅内网联调使用', addr: '上海市浦东新区张江高科技园区', get apps() { return dcStat(this.id).apps; }, get pub() { return dcStat(this.id).pub; }, get svc() { return dcStat(this.id).svc; }, flag: 1 }
 ];
 /* 当前选中的数据中心（外壳与各资源列表共用；切换后列表按 dc 过滤） */
