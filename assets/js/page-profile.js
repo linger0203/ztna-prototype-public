@@ -1323,9 +1323,7 @@
     host.onclick = function (e) {
       var appEl = e.target.closest('[data-app]');
       if (appEl) {
-        S.app = appEl.getAttribute('data-app'); S.batch = null; S.tab = 0; S.open = {};
-        S.cmp = { on: false, base: '', sel: '', only: '', draft: {}, chk: {} };
-        resetReq(); S.modKw = ''; S.modPage = 1; S.expAll = false;
+        selectApp(appEl.getAttribute('data-app'));
         render(host); return;
       }
 
@@ -1635,14 +1633,19 @@
 
         if (mode === 'clear') {
           /* 分支二：删除本次采集数据，不生成画像 */
+          var next = nextAppId(app.id);
           app.batches = app.batches.filter(function (x) { return x.id !== batchId; });
           audit('删除学习批次 ' + batchId,
             '应用：' + app.name + '（' + app.id + '）；结束并清除采集数据 ' + num(b.cnt) + ' 条，未生成画像', app.name);
           UI.toast('已删除本次学习与采集数据', 'success');
-          S.batch = null; S.tab = 0;
-          var left = (app.batches || []).filter(function (x) { return x.st === 'lr'; })[0]
-            || (app.batches || [])[0];
-          S.batch = left ? left.id : null;
+          if (!app.batches.length) {
+            /* 清掉的是这个应用的最后一个批次 → 自动跳到左侧相邻应用，没有就回初始引导页 */
+            selectApp(next);
+          } else {
+            S.batch = null; S.tab = 0;
+            var left = app.batches.filter(function (x) { return x.st === 'lr'; })[0] || app.batches[0];
+            S.batch = left ? left.id : null;
+          }
           render(document.getElementById('pageHost'));
           return;
         }
@@ -1666,6 +1669,38 @@
     });
   }
 
+  /* 删除应用 / 删掉应用的最后一个批次后：自动落到左侧列表相邻的下一个应用（下面那个；没有下面取上面）；
+     左侧已没有其他应用 → 返回 null，S.app 置空后 render 走初始引导页 */
+  function leftOrderForRemove() {
+    var list = dcAppList().filter(function (a) { return (a.batches || []).length > 0; })
+      .sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); });
+    if (S.kw) {
+      var hit = list.filter(function (a) { return a.name.indexOf(S.kw) > -1 || a.id.indexOf(S.kw) > -1; });
+      if (hit.length) list = hit;
+    }
+    return list;
+  }
+  function nextAppId(removedId) {
+    var old = leftOrderForRemove();
+    var idx = 0, rest = [];
+    old.forEach(function (a, i) {
+      if (a.id === removedId) idx = i;
+      else rest.push(a);
+    });
+    if (!rest.length) {
+      /* 搜索词把其他应用挡住了：清掉搜索再看一眼；真一个都不剩就返回 null（初始引导页） */
+      if (S.kw) { S.kw = ''; return nextAppId(removedId); }
+      return null;
+    }
+    return rest[Math.min(idx, rest.length - 1)].id;
+  }
+  /* 与点击左侧应用同一套重置口径（切应用 / 删后跳转共用） */
+  function selectApp(id) {
+    S.app = id; S.batch = null; S.tab = 0; S.open = {}; S.flash = '';
+    S.cmp = { on: false, base: '', sel: '', only: '', draft: {}, chk: {} };
+    resetReq(); S.modKw = ''; S.modPage = 1; S.expAll = false;
+  }
+
   function delBatch(batchId) {
     var app = appById(S.app);
     var b = app.batches.filter(function (x) { return x.id === batchId; })[0];
@@ -1673,10 +1708,13 @@
       title: '删除批次', tone: 'danger', okText: '删除',
       text: '确定删除批次 <b>' + batchId + '</b> 及其画像数据吗？删除后不可恢复。',
       onOk: function () {
+        var next = nextAppId(app.id);
         app.batches = app.batches.filter(function (x) { return x.id !== batchId; });
         S.batch = null;
         audit('删除批次 ' + batchId + '（' + num(b.cnt) + ' 条采集数据）',
           '应用：' + app.name + '（' + app.id + '）；同时删除该批次的模块清单与采集数据', app.name);
+        /* 删掉的是这个应用的最后一个批次 → 该应用从左侧列表消失，自动跳到相邻应用 */
+        if (!app.batches.length) selectApp(next);
         UI.toast('已删除', 'success'); render(document.getElementById('pageHost'));
       }
     });
@@ -1688,10 +1726,11 @@
       title: '删除应用', tone: 'danger', okText: '删除',
       text: '删除「' + esc(app.name) + '」的全部学习记录与画像？存在已发布画像时需先取消发布。',
       onOk: function () {
+        var next = nextAppId(app.id);
         var i = PF_APPS.indexOf(app);
         var n = app.batches.length;
         PF_APPS.splice(i, 1);
-        S.app = null;
+        selectApp(next);
         audit('删除应用「' + app.name + '」（' + n + ' 个批次）',
           '应用：' + app.name + '（' + app.id + '）；应用仍在纳管范围，可重新发起学习', app.name);
         UI.toast('已删除', 'success'); render(document.getElementById('pageHost'));
