@@ -26,6 +26,10 @@
   /* 可信平台：src/utils/config.ts getPlatformMap */
   var PLATFORMS = ['默认', 'Windows', 'MacOS', 'Linux', 'Android', 'IOS', 'HarmonyNext', 'HarmonyMobile'];
 
+  /* 应用识别模式（化学工程需求）：默认匹配 / 严格匹配 */
+  var ID_MODES = ['默认匹配', '严格匹配'];
+  var ID_MODE_TIP = '默认匹配：按「上一跳地址 → Host 头 → 协议默认端口」逐层识别，兼容直连与多级代理。\n严格匹配：只认请求的原始目的地址（域名 + 端口），不读 Host、不补默认端口，匹配不到即拦截。\n使用场景：请求经过 WAF / 反向代理，需防 Host 注入与地址篡改。';
+
   /* 策略 / 认证下拉：统一从 window.SEC_DATA（安全模块的同一份清单）取名称。
      研发这些下拉都走远程接口，原型里安全模块列表与这里共用 SEC_DATA，
      发布记录存策略名，安全页才能算「被 N 个应用引用」。 */
@@ -346,6 +350,8 @@
       appType: row ? row.type : null,
       sdp: row ? row.sdp : '',
       wg: row ? row.wg : '',
+      /* 化学工程定制：应用识别模式，默认匹配 / 严格匹配 */
+      idMode: row ? (row.idMode || '默认匹配') : '默认匹配',
       platforms: [0],
       cur: 0,
       secTab: 'traffic',
@@ -398,7 +404,7 @@
         function frow(label, ctl, opts) {
           opts = opts || {};
           return '<div class="el-form-item' + (opts.required ? ' is-required' : '') + '">'
-            + '<label class="el-form-item__label">' + esc(label) + '</label>'
+            + '<label class="el-form-item__label">' + esc(label) + (opts.tip ? UI.tipInfo(opts.tip) : '') + '</label>'
             + '<div class="el-form-item__content">' + ctl
             + (opts.help ? '<div class="el-form-item__tip">' + opts.help + '</div>' : '') + '</div></div>';
         }
@@ -498,7 +504,13 @@
                   + tipLink('网关集群是SDP服务中实现应用隐身等防护的代理服务，确保流量安全转发到应用。',
                     '如您想创建网关集群，请前往【网络】-【设备管理】-【网关集群】处添加。')
                   + '</span>'
-              }));
+              })
+            + frow('应用识别模式',
+              '<select class="wz-sel" data-f="idMode">'
+              + ID_MODES.map(function (m) {
+                return '<option value="' + esc(m) + '"' + ((D.idMode || '默认匹配') === m ? ' selected' : '') + '>' + esc(m) + '</option>';
+              }).join('') + '</select>',
+              { tip: ID_MODE_TIP }));
         }
 
         /* ---------------- 卡片 3：可信连接 ---------------- */
@@ -616,7 +628,7 @@
               else r[k] = el.checked ? 1 : 0;
             } else if (el.type === 'radio') {
               if (el.checked) r[k] = Number(el.value);
-            } else if (k === 'dc' || k === 'appId' || k === 'sdp' || k === 'wg') {
+            } else if (k === 'dc' || k === 'appId' || k === 'sdp' || k === 'wg' || k === 'idMode') {
               D[k] = el.value;
             } else if (k === 'wafPolicy' || k === 'ccPolicy' || k === 'fusePolicy' || k === 'wmPolicy' || k === 'desenPolicy' || k === 'desenUrls') {
               D[k] = el.value;
@@ -852,6 +864,7 @@
             proto: row && row.code === D.appId ? row.proto : protoIdx(hit ? hit.proto : 'HTTPS'),
             sdp: D.sdp,
             wg: D.wg,
+            idMode: D.idMode || '默认匹配',
             transport: r0.transport || 1,
             dev: r0.equip === 1 ? 1 : 0,
             user: isNet() || isMcp() ? 0 : (r0.userCert === 1 ? 1 : 0),
