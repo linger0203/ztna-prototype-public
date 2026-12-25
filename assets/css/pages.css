@@ -560,12 +560,20 @@
 .pf-mod-table .num-idx { color: var(--sag-color-4); font-size: 13px; }
 .pf-mod-table td.exp { cursor: pointer; }
 .pf-mod-table tr.is-open > td.el-table__cell { background: var(--sag-gray-1); }
-.pm-plus {
+/* 模块清单：勾选列 + 展开箭头列（padding 清零，否则 fixed 布局下 32px 列扣掉 24px 内边距只剩 8px，
+   内容溢出被 text-overflow:ellipsis 截成「..」） */
+.pf-mod-table th.el-table__cell.col-check,
+.pf-mod-table td.el-table__cell.col-check,
+.pf-mod-table td.el-table__cell.exp { padding: 0; text-align: center; }
+.pf-mod-table .col-check .el-checkbox { cursor: pointer; }
+/* 展开 / 收起：细线箭头（收起指右，展开转 90° 向下），参考样式：灰 → 展开主色 */
+.pm-arw {
   display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px;
-  border: 1px solid var(--sag-border); border-radius: 2px; background: #fff;
-  color: var(--sag-text-color); font-size: 13px; line-height: 1;
+  color: var(--sag-color-3);
 }
-.pm-plus.is-open { color: var(--sag-primary-color); border-color: var(--sag-primary-color); }
+.pm-arw > svg { transform: rotate(-90deg); transition: transform .15s; }
+.pm-arw.is-open { color: var(--sag-primary-color); }
+.pm-arw.is-open > svg { transform: rotate(0deg); }
 .kw-hit { background: #FFF3D9; }
 
 /* 敏感度 */

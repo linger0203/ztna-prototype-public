@@ -14,6 +14,7 @@
   var S = {
     app: null, batch: null, tab: 0, open: {}, kw: '',
     modKw: '', modPage: 1, expAll: false,          /* 模块清单：搜索 / 分页 / 展开全部 */
+    modSel: {}, modSelKey: '',                     /* 模块清单批量删除：勾选的模块索引（key=应用|批次，换应用/批次/搜索/重排即清空） */
     anSort: 'ord', ringSel: 0,                     /* 模块分析：排序口径（ord 模块顺序 / cnt 调用量）/ 环形图选档 */
     reqU: '', reqIp: '', reqKw: '', reqS: '', reqE: '', reqPage: 1,   /* 请求列表：用户 / IP / API 关键字 / 时间区间 / 分页 */
     reqHide: { bg: true, timed: true, chan: true },                    /* 隐藏后台请求 / 定时刷新 / Channel */
@@ -369,6 +370,20 @@
   }
 
   /* ---------------------------- 模块清单 ---------------------------- */
+  /* 批量删除的勾选集按「应用|批次」归属：换应用 / 换批次 / 换了模块数组即作废，不会把旧索引错删到新列表 */
+  function modSelOf(app, batch) {
+    var key = app.id + '|' + batch.id;
+    if (S.modSelKey !== key) { S.modSelKey = key; S.modSel = {}; }
+    return S.modSel;
+  }
+  /* 模块搜索：模块名 / 英文名 / 任一 API 命中 */
+  function modHit(mods, kw) {
+    if (!kw) return mods.slice();
+    return mods.filter(function (m) {
+      if (m.n.indexOf(kw) > -1 || (m.nEn || '').toLowerCase().indexOf(kw.toLowerCase()) > -1) return true;
+      return (m.apis || []).some(function (u) { return u.indexOf(kw) > -1; });
+    });
+  }
   function modTableHtml(app, batch, mods, editable) {
     if (!mods.length) {
       return '<div class="empty-block" style="padding:72px 0">'
@@ -377,13 +392,15 @@
         + '请检查数据分析引擎配置后重新发起学习。</div></div>';
     }
     var kw = S.modKw || '';
-    var hit = kw ? mods.filter(function (m) {
-      if (m.n.indexOf(kw) > -1 || (m.nEn || '').toLowerCase().indexOf(kw.toLowerCase()) > -1) return true;
-      return (m.apis || []).some(function (u) { return u.indexOf(kw) > -1; });
-    }) : mods.slice();
+    var hit = modHit(mods, kw);
     var page = S.modPage || 1;
     var size = 10;
     var rows = pageOf(hit, page, size);
+    /* 勾选（仅未发布可编辑时）：sel 的 key 是 mods 里的真实下标 */
+    var sel = modSelOf(app, batch);
+    var selIdx = Object.keys(sel).map(Number).filter(function (i) { return mods[i]; });
+    var selCnt = selIdx.length;
+    var hitAllOn = hit.length > 0 && hit.every(function (m) { return !!sel[mods.indexOf(m)]; });
 
     var h = '<div class="pf-tipbar' + (editable ? '' : ' is-lock') + '">'
       + (editable
@@ -393,15 +410,22 @@
 
     h += '<div class="pf-modbar"><div class="l">'
       + '<a class="lnk pf-expall" data-exp-all="1">' + uiIcon(S.expAll ? 'details_retract' : 'details_expand', 12) + (S.expAll ? '收起全部' : '展开全部') + '</a>'
-      + '<span class="sep">共 ' + hit.length + ' 个模块</span></div>'
+      + '<span class="sep">共 ' + hit.length + ' 个模块</span>'
+      + (editable
+        ? '<button class="el-button pf-mod-delbatch" data-mod-delbatch="1"' + (selCnt ? '' : ' disabled') + '>'
+        + (selCnt ? '批量删除（' + selCnt + '）' : '批量删除') + '</button>'
+        : '')
+      + '</div>'
       + '<div class="r"><span class="el-input" style="width:220px"><span class="el-input__wrapper">'
       + '<input class="el-input__inner" placeholder="搜索模块名或 API" data-mod-kw value="' + esc(kw) + '">'
       + '<span class="el-input__suffix">' + uiIcon('search', 14) + '</span></span></span></div></div>';
 
     h += '<table class="el-table is-fixed-layout pf-mod-table"><colgroup>'
-      + '<col style="width:36px"><col style="width:68px"><col style="width:170px"><col style="width:74px">'
-      + '<col><col style="width:84px"><col style="width:70px"><col style="width:70px"><col style="width:164px">'
+      + (editable ? '<col style="width:32px">' : '')
+      + '<col style="width:32px"><col style="width:64px"><col style="width:160px"><col style="width:74px">'
+      + '<col><col style="width:80px"><col style="width:66px"><col style="width:70px"><col style="width:164px">'
       + '</colgroup><thead><tr>'
+      + (editable ? '<th class="el-table__cell col-check" data-mod-all="1">' + UI.checkboxHtml(hitAllOn) + '</th>' : '')
       + '<th class="el-table__cell"></th><th class="el-table__cell">序号</th><th class="el-table__cell">模块名称</th>'
       + '<th class="el-table__cell">敏感度</th><th class="el-table__cell">主 API</th>'
       + '<th class="el-table__cell" style="text-align:right">调用次数</th>'
@@ -416,8 +440,9 @@
       var open = S.expAll || !!S.open[i] || kwHit;
       h += '<tr data-mod="' + i + '"' + (open ? ' class="is-open"' : '')
         + (editable ? ' draggable="true"' : '') + '>'
-        + '<td class="el-table__cell exp" data-exp="' + i + '"><span class="pm-plus' + (open ? ' is-open' : '') + '">'
-        + (open ? '−' : '+') + '</span></td>'
+        + (editable ? '<td class="el-table__cell col-check" data-mod-check="' + i + '">' + UI.checkboxHtml(!!sel[i]) + '</td>' : '')
+        + '<td class="el-table__cell exp" data-exp="' + i + '"><span class="pm-arw' + (open ? ' is-open' : '') + '">'
+        + sagIcon('arrow_down', 12) + '</span></td>'
         + '<td class="el-table__cell num-idx">'
         + (editable ? '<span class="pf-grip" title="拖动调整顺序"><i></i></span>' : '')
         + ((page - 1) * size + ri + 1) + '</td>'
@@ -441,7 +466,7 @@
           : '<span style="color:var(--sag-color-3)">只读</span>')
         + '</div></td></tr>';
       if (open) {
-        h += '<tr class="pf-exp-row"><td colspan="9"><div class="pf-exp-inner">'
+        h += '<tr class="pf-exp-row"><td colspan="' + (editable ? 10 : 9) + '"><div class="pf-exp-inner">'
           + '<table class="pf-api-table"><colgroup><col><col style="width:100px"><col style="width:80px"><col style="width:110px"><col style="width:110px"></colgroup>'
           + '<thead><tr><th>API 接口</th><th style="text-align:right">调用量</th><th style="text-align:right">用户数</th>'
           + '<th style="text-align:right">占本模块</th><th></th></tr></thead><tbody>';
@@ -1278,7 +1303,7 @@
       /* 边输边筛（旧原型是 oninput 实时过滤）：重绘后把焦点和光标放回输入框，
          否则每敲一个字就掉焦点，等于变相不能输入 */
       var applyKw = function (live) {
-        S.modKw = modKw.value.trim(); S.modPage = 1; render(host);
+        S.modKw = modKw.value.trim(); S.modPage = 1; S.modSel = {}; render(host);   /* 搜索词变了，旧勾选作废 */
         var again = document.querySelector('[data-mod-kw]');
         if (!again) return;
         again.focus();
@@ -1321,6 +1346,39 @@
 
     /* 用 onclick 覆盖而非 addEventListener：render 后重复 bind 时不会叠加监听器（否则一次点击会触发多次、开关互相抵消） */
     host.onclick = function (e) {
+      /* ---------- 模块清单：批量删除（勾选 / 表头全选 / 批量删除按钮） ---------- */
+      var modCheck = e.target.closest('[data-mod-check]');
+      if (modCheck) {
+        var appM = appById(S.app), batchM = batchOf(appM);
+        if (batchM && batchM.st !== 'pb') {
+          var selM = modSelOf(appM, batchM);
+          var mi = modCheck.getAttribute('data-mod-check');
+          if (selM[mi]) delete selM[mi]; else selM[mi] = 1;
+          render(host);
+        }
+        return;
+      }
+      var modAll = e.target.closest('th[data-mod-all]');
+      if (modAll) {
+        var appA = appById(S.app), batchA = batchOf(appA);
+        if (batchA && batchA.st !== 'pb') {
+          var modsA = modsOf(appA, batchA);
+          var hitA = modHit(modsA, S.modKw || '');
+          if (hitA.length) {
+            var selA = modSelOf(appA, batchA);
+            var allOn = hitA.every(function (m) { return !!selA[modsA.indexOf(m)]; });
+            hitA.forEach(function (m) {
+              var k = modsA.indexOf(m);
+              if (allOn) delete selA[k]; else selA[k] = 1;
+            });
+            render(host);
+          }
+        }
+        return;
+      }
+      var modDelb = e.target.closest('[data-mod-delbatch]');
+      if (modDelb) { if (!modDelb.disabled) delMods(); return; }
+
       var appEl = e.target.closest('[data-app]');
       if (appEl) {
         selectApp(appEl.getAttribute('data-app'));
@@ -1475,6 +1533,7 @@
         var app = appById(S.app), batch = batchOf(app), mods = modsOf(app, batch);
         var moved = mods.splice(dragFrom, 1)[0];
         mods.splice(to, 0, moved);
+        S.modSel = {};                       /* 顺序变了，勾选的下标含义也变了 */
         if (batch.st !== 'pb') {
           audit('调整模块顺序', '应用：' + app.name + '（' + app.id + '）；批次：' + batch.id
             + '；「' + moved.n + '」移到第 ' + (to + 1) + ' 位', app.name);
@@ -1549,12 +1608,46 @@
       onOk: function () {
         mods.splice(i, 1);
         batch.mod = mods.length;
-        S.open = {};
+        S.open = {}; S.modSel = {};          /* 索引移位，旧勾选作废 */
         var maxPage = Math.max(1, Math.ceil(mods.length / 10));
         if (S.modPage > maxPage) S.modPage = maxPage;
         audit('删除模块「' + m.n + '」',
           '应用：' + app.name + '（' + app.id + '）；批次：' + batch.id + '；剩余模块数：' + mods.length, app.name);
         UI.toast('模块已删除', 'success');
+        render(document.getElementById('pageHost'));
+      }
+    });
+  }
+
+  /* 模块清单 · 批量删除：删掉勾选的全部模块，口径与单条删除一致（一并写操作日志） */
+  function delMods() {
+    var app = appById(S.app), batch = batchOf(app), mods = modsOf(app, batch);
+    if (!batch || batch.st === 'pb') return;
+    var sel = modSelOf(app, batch);
+    var idx = Object.keys(sel).map(Number).filter(function (i) { return mods[i]; }).sort(function (a, b) { return a - b; });
+    if (!idx.length) { UI.toast('请先勾选要删除的模块', 'warning'); return; }
+    var names = idx.map(function (i) { return mods[i].n; });
+    var apiN = idx.reduce(function (s, i) { return s + ((mods[i].apis || []).length); }, 0);
+    UI.confirm({
+      title: '删除模块', tone: 'danger', okText: '删除',
+      text: idx.length === 1
+        ? '确定删除模块「<b>' + esc(names[0]) + '</b>」？<br>删除后该模块下的 <b>' + apiN + '</b> 个 API 不再计入画像，发布后 TA 的行为基线也不再按该模块打标签。'
+        : '确定删除选中的 <b>' + idx.length + '</b> 个模块？<br>删除后这些模块下的 <b>' + apiN + '</b> 个 API 不再计入画像，发布后 TA 的行为基线也不再按这些模块打标签。',
+      onOk: function () {
+        idx.slice().sort(function (a, b) { return b - a; }).forEach(function (i) { mods.splice(i, 1); });
+        batch.mod = mods.length;
+        S.open = {}; S.modSel = {};
+        var maxPage = Math.max(1, Math.ceil(mods.length / 10));
+        if (S.modPage > maxPage) S.modPage = maxPage;
+        if (idx.length === 1) {
+          audit('删除模块「' + names[0] + '」',
+            '应用：' + app.name + '（' + app.id + '）；批次：' + batch.id + '；剩余模块数：' + mods.length, app.name);
+          UI.toast('模块已删除', 'success');
+        } else {
+          audit('批量删除 ' + idx.length + ' 个模块（' + names.join('、') + '）',
+            '应用：' + app.name + '（' + app.id + '）；批次：' + batch.id + '；剩余模块数：' + mods.length, app.name);
+          UI.toast('已删除 ' + idx.length + ' 个模块', 'success');
+        }
         render(document.getElementById('pageHost'));
       }
     });
